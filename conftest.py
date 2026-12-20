@@ -10,6 +10,15 @@ def _empty_cache():
 
 
 @pytest.fixture(autouse=True)
+def _files_in_tmp(settings, tmp_path):
+    """Each test has its own empty public and private file stores."""
+    stores = {alias: dict(store) for alias, store in settings.STORAGES.items()}
+    for alias in ("default", "private"):
+        stores[alias]["OPTIONS"] = {"alias": alias, "location": tmp_path / alias}
+    settings.STORAGES = stores
+
+
+@pytest.fixture(autouse=True)
 def _fake_turnstile(monkeypatch):
     """Tests never call Cloudflare. A form passes the spam check with TURNSTILE_PASS as its
     `cf-turnstile-response`; core/tests/test_spam.py tests the real verifier with a fake HTTP."""

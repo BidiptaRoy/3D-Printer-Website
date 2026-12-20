@@ -50,6 +50,12 @@ jobs:
           EMAIL_PROVIDER: resend
           EMAIL_API_KEY: ci-dummy
           OWNER_EMAIL: owner@example.com
+          R2_ENDPOINT_URL: https://ci-dummy.r2.cloudflarestorage.com
+          R2_ACCESS_KEY_ID: ci-dummy
+          R2_SECRET_ACCESS_KEY: ci-dummy
+          R2_PUBLIC_BUCKET: ci-public
+          R2_PRIVATE_BUCKET: ci-private
+          R2_PUBLIC_DOMAIN: media.example.com
         run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Dependency audit
         run: uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements-audit.txt && uv run pip-audit -r requirements-audit.txt
