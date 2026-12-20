@@ -11,5 +11,6 @@ SUPPORT_EMAIL = "hello@example.com"
 # Fake, never sent anywhere; tests sign webhook payloads with the second one.
 STRIPE_SECRET_KEY = "sk_test_dummy"  # noqa: S105
 STRIPE_WEBHOOK_SECRET = "whsec_test_dummy"  # noqa: S105
+PRINT_AGENT_TOKEN = "test-agent-token"  # noqa: S105
 OWNER_EMAIL = "owner@example.com"
 DEFAULT_FROM_EMAIL = "orders@mail.example.com"

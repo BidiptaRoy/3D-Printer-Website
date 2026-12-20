@@ -14,7 +14,8 @@ from figurines.models import CustomRequest, FigurineSize
 from figurines.services import FigurineDetails, create_custom_request
 from orders.models import Order
 from orders.services import NewItem, create_order
-from uploads.storage import private_files
+from uploads.storage import R2Storage, private_files
+from uploads.tests.helpers import FakeR2
 
 TURNSTILE_PASS = "test-turnstile-pass"  # noqa: S105 - the only token the fake Turnstile accepts
 
@@ -38,6 +39,37 @@ def _files_in_tmp(settings, tmp_path):
     for alias in ("default", "private"):
         stores[alias]["OPTIONS"] = {"alias": alias, "location": tmp_path / alias}
     settings.STORAGES = stores
+
+
+@pytest.fixture
+def r2(settings, monkeypatch):
+    """Both buckets on a fake R2, behind the real R2Storage."""
+    fake = FakeR2()
+    monkeypatch.setattr(R2Storage, "client", fake)
+    common = {
+        "endpoint_url": "https://accountid.r2.cloudflarestorage.com",
+        "access_key": "key",
+        "secret_key": "secret",
+        "region_name": "auto",
+        "signature_version": "s3v4",
+        "addressing_style": "path",
+    }
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "default": {
+            "BACKEND": "uploads.storage.R2Storage",
+            "OPTIONS": {
+                **common,
+                "bucket_name": "pub",
+                "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
+            },
+        },
+        "private": {
+            "BACKEND": "uploads.storage.R2Storage",
+            "OPTIONS": {**common, "bucket_name": "priv"},
+        },
+    }
+    return fake
 
 
 @pytest.fixture(autouse=True)

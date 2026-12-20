@@ -192,6 +192,9 @@ Render calls it every few seconds, which would keep Neon awake and use up the mo
 
 ## 5. First deploy on Render
 
+Do this once all ten pull requests are merged. Render asks for the Blueprint's values only when it
+creates the service; a variable added later has to be typed in by hand under **Environment**.
+
 ### 5.1 Create the service
 1. Sign up at <https://dashboard.render.com/register> with GitHub and allow this repository.
 2. **New → Blueprint**, pick the repository, and fill in the values it asks for (the rows in section 3
@@ -212,7 +215,8 @@ Then open `https://YOUR-SERVICE.onrender.com/<DJANGO_ADMIN_URL>`.
 
 ### 5.3 Fill in the store
 In the admin: **Store settings**, **Figurine sizes**, **State tax rates**, **Pages** (FAQ, Shipping, Returns,
-Privacy, Terms) and at least one **Product**. The prices and the policy text that come with the site are placeholders.
+Privacy, Terms) and at least one **Product**. Give each variant its print file (`.stl` or `.3mf`): paid orders copy it to
+their print job. The prices and the policy text that come with the site are placeholders.
 
 ### 5.4 Stripe webhook
 1. Stripe, in test mode: **Developers → Webhooks → Add destination**.
@@ -234,11 +238,13 @@ Card `4242 4242 4242 4242`, any future date, any CVC.
 
 - [ ] Buy a catalog product. The order page says Received, you get one email and the customer gets another.
 - [ ] Order a custom figurine with three photos and pay the deposit.
-- [ ] In the dashboard: set Modeling, upload a `.glb` preview, set Preview ready.
+- [ ] In the dashboard (`<DJANGO_ADMIN_URL>production/`): move it to Modeling, upload a `.glb` preview (exported without
+      Draco compression) and a print file, and move it to Preview ready.
 - [ ] As the customer: turn the preview around, request changes, and approve the next preview.
-- [ ] Pay the balance. Set Printing, then Shipped with a tracking number, and check the link in the email.
+- [ ] Pay the balance. A print job appears on the board. Press **I pressed Start**, then **Done**, then mark the order
+      shipped with a tracking number and check the link in the email.
 - [ ] Send an event favors request with a CSV of names.
-- [ ] Refund a payment in Stripe. The order shows it.
+- [ ] Refund a payment in Stripe. The order in the dashboard shows it.
 - [ ] Do the checkout on a phone.
 - [ ] Set a wrong `EMAIL_API_KEY`, place an order, and confirm the order still works and the failed email is in the
       dashboard. Fix the key and press Resend.
@@ -287,7 +293,8 @@ The places to plug these in are built; the features aren't.
   setting. `generate_model_from_photo(custom_request)` starts the task and saves its ID; the order page polls
   `status.json` every 10 seconds while a task runs, which is what moves it along. No worker needed.
 - **Print agent.** `docs/PRINT_AGENT_API.md` describes the API. It can't start a print: the API refuses
-  the `printing` status from the agent, because a person presses Start after checking the plate.
+  the `printing` status from the agent, because a person presses Start after checking the plate. Each time the
+  agent asks for work it wakes Neon, so on the free plan it should ask every 30 minutes, not every minute.
 - **Shippo.** Add a `ShippingProvider` next to the flat-rate one in `orders/shipping/`.
 - **Stripe Tax.** Fill in the stub in `orders/tax.py`.
 - **AI chat.** Have it call `figurines.services.create_custom_request()`, the same function the order form uses.

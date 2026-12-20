@@ -226,6 +226,8 @@ SHIPPING_PROVIDER = "flat_rate"
 TAX_CALCULATOR = "state_rates"
 # Who turns a customer's photos into a 3D model (figurines/modeling/).
 MODEL_PROVIDER = "manual"
+# Shared with the print agent on the workshop PC (production/api.py). Blank = its API is off.
+PRINT_AGENT_TOKEN = env("PRINT_AGENT_TOKEN", default="")
 
 # --- Payments: Stripe Checkout. Test keys in development; live keys only in production. ---
 PAYMENT_PROVIDER = "stripe"

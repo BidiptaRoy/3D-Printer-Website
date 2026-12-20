@@ -45,9 +45,18 @@ def lock_job(pk: int) -> PrintJob:
 
 
 @transaction.atomic
-def set_job_status(pk: int, status: str, *, gcode_file: str = "", note: str = "") -> PrintJob:
+def set_job_status(
+    pk: int,
+    status: str,
+    *,
+    gcode_file: str = "",
+    sliced_from: str | None = None,
+    printer_name: str = "",
+    note: str = "",
+) -> PrintJob:
     """Move a print job. Starting the first one also marks the order Printing, which emails the
-    customer. Raises InvalidTransition."""
+    customer. `sliced_from` is the print file the sliced one was made from. Raises
+    InvalidTransition."""
     job = lock_job(pk)
     if status not in NEXT[job.status]:
         raise InvalidTransition(
@@ -55,6 +64,8 @@ def set_job_status(pk: int, status: str, *, gcode_file: str = "", note: str = ""
         )
     if job.order.status == Order.Status.CANCELLED:
         raise InvalidTransition("This order was cancelled.")
+    if sliced_from is not None and sliced_from != job.stl_file.name:
+        raise InvalidTransition("The print file was replaced meanwhile. Slice the new one.")
     if status == Status.QUEUED:
         _start_over(job)
     job.status = status
@@ -62,6 +73,8 @@ def set_job_status(pk: int, status: str, *, gcode_file: str = "", note: str = ""
         setattr(job, field, timezone.now())
     if gcode_file:
         job.gcode_file = gcode_file
+    if printer_name:
+        job.printer_name = printer_name
     if note:
         job.notes = f"{job.notes}\n{note}".strip()
     job.save()

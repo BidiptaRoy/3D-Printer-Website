@@ -1,15 +1,11 @@
 """Direct uploads, against R2Storage with a fake R2 behind a real boto3 client (so the presigned
 URLs are real), and against the local stand-in used in development."""
 
-import io
 import struct
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
-import boto3
 import pytest
-from botocore.config import Config
-from botocore.exceptions import ClientError
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.test import Client
@@ -18,79 +14,12 @@ from django.urls import reverse
 from uploads.forms import UploadField
 from uploads.kinds import KINDS, looks_right
 from uploads.services import check_upload, start_upload
-from uploads.storage import R2Storage
 from uploads.views import PUBLIC_UPLOADS_PER_HOUR
 
 PRESIGN = reverse("uploads:presign")
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 300
 GLB = b"glTF" + struct.pack("<II", 2, 312) + b"\x00" * 300
 PHOTO = KINDS["photo"]
-
-
-class FakeR2:
-    """Just enough of R2, in memory. URLs are signed by a real client, offline."""
-
-    def __init__(self):
-        self.objects = {}
-        self.real = boto3.client(
-            "s3",
-            endpoint_url="https://accountid.r2.cloudflarestorage.com",
-            aws_access_key_id="key",
-            aws_secret_access_key="secret",
-            region_name="auto",
-            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
-        )
-        self.generate_presigned_url = self.real.generate_presigned_url
-
-    def browser_put(self, url, headers, body):
-        """What R2 does with a presigned PUT: the signed size and type must match."""
-        parts = urlsplit(url)
-        signed = parse_qs(parts.query)["X-Amz-SignedHeaders"][0].split(";")
-        assert {"content-length", "content-type"} <= set(signed)
-        _, bucket, key = parts.path.split("/", 2)
-        self.objects[bucket, key] = {"Body": body, "ContentType": headers["Content-Type"]}
-
-    def _get(self, bucket, key, operation):
-        if (bucket, key) not in self.objects:
-            raise ClientError(
-                {"Error": {"Code": "404"}, "ResponseMetadata": {"HTTPStatusCode": 404}}, operation
-            )
-        return self.objects[bucket, key]
-
-    def head_object(self, Bucket, Key):
-        return {"ContentLength": len(self._get(Bucket, Key, "HeadObject")["Body"])}
-
-    def get_object(self, Bucket, Key, Range):
-        start, end = Range.removeprefix("bytes=").split("-")
-        body = self._get(Bucket, Key, "GetObject")["Body"][int(start) : int(end) + 1]
-        return {"Body": io.BytesIO(body)}
-
-    def copy_object(self, Bucket, Key, CopySource, MetadataDirective, **metadata):
-        source = self._get(CopySource["Bucket"], CopySource["Key"], "CopyObject")
-        self.objects[Bucket, Key] = {"Body": source["Body"], **metadata}
-
-
-@pytest.fixture
-def r2(settings, monkeypatch):
-    fake = FakeR2()
-    monkeypatch.setattr(R2Storage, "client", fake)
-    common = {"access_key": "key", "secret_key": "secret"}
-    settings.STORAGES = {
-        **settings.STORAGES,
-        "default": {
-            "BACKEND": "uploads.storage.R2Storage",
-            "OPTIONS": {
-                **common,
-                "bucket_name": "pub",
-                "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
-            },
-        },
-        "private": {
-            "BACKEND": "uploads.storage.R2Storage",
-            "OPTIONS": {**common, "bucket_name": "priv"},
-        },
-    }
-    return fake
 
 
 def ask(client, kind="photo", filename="me.jpg", size=304):

@@ -42,7 +42,9 @@ Tests use SQLite locally and Postgres in CI. They never call Stripe, Cloudflare,
   (a test checks).
 - The server computes every price. Nothing sent by the browser is trusted.
 - Only a verified Stripe webhook marks something paid.
-- Every public form that saves something has Turnstile, a honeypot and a rate limit.
+- Every public form that saves something has Turnstile, a honeypot and a rate limit. The buttons on an order's page
+  have no Turnstile: they're protected by its secret link.
+- Nothing but a person can start a print or mark a print job Printing ([print agent API](docs/PRINT_AGENT_API.md)).
 - No inline scripts or styles: the Content-Security-Policy blocks them.
 
 ## Change the brand
