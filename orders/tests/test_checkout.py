@@ -7,7 +7,7 @@ from django.urls import reverse
 from conftest import CUSTOMER, TURNSTILE_PASS
 from core.turnstile import TOKEN_FIELD
 from orders.cart import MAX_QUANTITY
-from orders.models import Order
+from orders.models import Order, StateTaxRate
 from payments.models import Payment
 
 pytestmark = pytest.mark.django_db
@@ -104,6 +104,7 @@ def test_checkout_saves_the_order_and_goes_to_stripe(client, product, fake_strip
 
 
 def test_what_stripe_shows_adds_up_to_the_total(client, product, fake_stripe):
+    StateTaxRate.objects.filter(state="NY").update(is_active=True)
     add(client, product, quantity=3)
     client.post(CHECKOUT, {**FORM, "state": "NY", "zip_code": "10001"})
 

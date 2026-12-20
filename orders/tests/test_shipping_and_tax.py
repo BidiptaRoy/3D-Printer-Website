@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from django.urls import reverse
 
 from catalog.models import ShippingClass
 from core.models import StoreSettings
@@ -81,7 +82,16 @@ def test_massachusetts_taxes_the_goods_but_not_shipping():
     assert tax("36.00", "7.00", "MA") == (Decimal("2.25"), "MA sales tax (6.25%)")
 
 
-def test_new_york_taxes_shipping_too():
+def test_only_massachusetts_is_collected_at_first():
+    assert list(StateTaxRate.objects.filter(is_active=True).values_list("state", flat=True)) == [
+        "MA"
+    ]
+    assert tax("36.00", "7.00", "NY") == (Decimal("0.00"), "")
+
+
+def test_new_york_taxes_shipping_too_once_its_turned_on():
+    StateTaxRate.objects.filter(state="NY").update(is_active=True)
+
     # 8.875% of 43.00 is 3.81625
     assert tax("36.00", "7.00", "NY") == (Decimal("3.82"), "NY sales tax (8.875%)")
 
@@ -95,9 +105,9 @@ def test_states_without_a_rate_are_not_taxed():
 
 
 def test_a_state_can_be_switched_off():
-    StateTaxRate.objects.filter(state="NY").update(is_active=False)
+    StateTaxRate.objects.filter(state="MA").update(is_active=False)
 
-    assert tax("36.00", "7.00", "NY")[0] == 0
+    assert tax("36.00", "7.00", "MA")[0] == 0
 
 
 def test_tax_can_be_switched_off_altogether():
@@ -114,3 +124,13 @@ def test_stripe_tax_is_only_a_stub(settings):
     assert isinstance(get_tax_calculator(), StripeTax)
     with pytest.raises(NotImplementedError):
         tax("1", "1", "MA")
+
+
+def test_staff_can_turn_new_york_on_and_change_its_rate(admin_client):
+    new_york = StateTaxRate.objects.get(state="NY")
+    page = reverse("admin:orders_statetaxrate_change", args=[new_york.pk])
+    data = {"state": "NY", "percent": "8.625", "taxes_shipping": "on", "is_active": "on"}
+
+    assert admin_client.post(page, data).status_code == 302
+
+    assert tax("100.00", "0", "NY") == (Decimal("8.63"), "NY sales tax (8.625%)")
