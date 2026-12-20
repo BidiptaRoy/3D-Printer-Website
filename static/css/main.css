@@ -1,0 +1,81 @@
+/* Deliberately small: change the variables to restyle, or replace the file. Mobile first. */
+:root {
+  --text: #1d1d1f;
+  --muted: #5f6168;
+  --line: #d9dade;
+  --surface: #f6f6f7;
+  --accent: #1f5f8b;
+  --accent-text: #ffffff;
+  --good: #1d6b3a;
+  --bad: #a3261f;
+  --radius: 8px;
+  --gap: 1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: #fff; font: 1rem/1.55 system-ui, sans-serif; }
+img, model-viewer { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.6em; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.25rem; margin-top: 1.6em; }
+p, ul, ol, table, dl, fieldset { margin: 0 0 1rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.container { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1rem; }
+.site-main { padding-block: 1.5rem 3rem; min-height: 60vh; }
+.prose, .narrow { max-width: 42rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.lead { font-size: 1.1rem; }
+.hero { padding-block: 1rem 2rem; max-width: 42rem; }
+.hp { position: absolute; left: -9999px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.5rem; z-index: 10; }
+[hidden] { display: none !important; }
+
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header__row { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: center; padding-block: 0.75rem; }
+.brand { font-weight: 700; font-size: 1.15rem; color: inherit; text-decoration: none; margin-right: auto; }
+.site-nav, .site-footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.site-nav a, .site-footer__links a { display: inline-block; padding-block: 0.4rem; }
+.site-footer { border-top: 1px solid var(--line); padding-block: 1.25rem; }
+
+.btn {
+  display: inline-block; padding: 0.7rem 1.2rem; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btn--plain { background: transparent; color: var(--accent); }
+.btn--small { padding: 0.35rem 0.7rem; font-size: 0.875rem; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-block: 1rem; }
+
+.notice { padding: 0.75rem 1rem; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius); background: var(--surface); }
+.notice--success { border-left-color: var(--good); }
+.notice--error, .notice--warning { border-left-color: var(--bad); }
+
+.field { margin-bottom: 1rem; }
+.field > label, .field > .label, legend { display: block; font-weight: 600; margin-bottom: 0.25rem; padding: 0; }
+.field input:not([type=checkbox], [type=radio], [type=file]), .field select, .field textarea {
+  width: 100%; padding: 0.6rem; border: 1px solid #8d8f96; border-radius: var(--radius); font: inherit; background: #fff; color: inherit;
+}
+.field .help { color: var(--muted); font-size: 0.875rem; margin: 0.25rem 0 0; }
+.errorlist { color: var(--bad); list-style: none; margin: 0.25rem 0 0; padding: 0; }
+.field ul:not(.errorlist), .choices { list-style: none; margin: 0; padding: 0; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; min-width: 0; }
+.cols { display: grid; gap: 2rem; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.1rem; }
+  .cols { grid-template-columns: 1fr 1fr; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+}

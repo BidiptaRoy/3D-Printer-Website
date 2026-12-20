@@ -1,0 +1,65 @@
+# Render Blueprint: one web service. The database is on Neon and files are on Cloudflare R2, so
+# there's no Render database and no background worker here.
+# Create it with New + -> Blueprint (docs/LAUNCH_GUIDE.md, section 5).
+#
+# Secrets are never written here: `sync: false` makes Render ask for each one when the Blueprint
+# is first applied. Python comes from .python-version; Render uses uv because uv.lock is present.
+
+services:
+  - type: web
+    name: figurine-store
+    runtime: python
+    # At launch: 0.5c-512mb, the smallest paid plan (formerly "Starter"). Free services sleep.
+    plan: free
+    region: virginia # next to Neon's AWS US East 1
+    # Free services have no pre-deploy step, so migrations run in the build. On a paid plan, take
+    # `migrate` out of the build and uncomment preDeployCommand.
+    buildCommand: >-
+      uv sync --frozen --no-dev
+      && .venv/bin/python manage.py collectstatic --noinput
+      && .venv/bin/python manage.py migrate --noinput
+    # preDeployCommand: .venv/bin/python manage.py migrate --noinput
+    startCommand: .venv/bin/gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --threads 4 --timeout 60
+    healthCheckPath: /healthz/
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      # Keeps uv's virtualenv at ./.venv, where the commands above look for it.
+      - key: UV_PROJECT_ENVIRONMENT
+        value: .venv
+      - key: WEB_CONCURRENCY
+        value: "1" # gunicorn workers; 2 on a paid plan
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_HSTS_SECONDS
+        value: "3600" # raise to 31536000 once HTTPS has been stable for a while
+      # Render's edge and its load balancer. Keep our own Cloudflare DNS record "DNS only";
+      # proxying it would add a third hop.
+      - key: TRUSTED_PROXY_COUNT
+        value: "2"
+      - key: SITE_INDEXABLE
+        value: "false" # "true" at launch
+      - key: BRAND_NAME
+        sync: false
+      - key: DJANGO_ADMIN_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # Blank until the domain is connected.
+      - key: SITE_URL
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: CLOUDFLARE_ANALYTICS_TOKEN
+        sync: false

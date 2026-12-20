@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <h1>{{ store.hero_title }}</h1>
+    <p class="lead">{{ store.hero_text }}</p>
+    {% block hero_actions %}{% endblock %}
+  </section>
+{% endblock %}
