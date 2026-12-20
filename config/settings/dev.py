@@ -30,3 +30,8 @@ from .base import *  # noqa: E402, F403
 DEBUG = True
 # WhiteNoise rescans on each request, so dev and tests need no collectstatic (dev only).
 WHITENOISE_AUTOREFRESH = True
+
+# Emails print to the runserver console, unless EMAIL_PROVIDER is set in .env to try a real one.
+if not EMAIL_PROVIDER:  # noqa: F405
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    OWNER_EMAIL = OWNER_EMAIL or "owner@example.com"  # noqa: F405

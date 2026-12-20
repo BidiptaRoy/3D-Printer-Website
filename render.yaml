@@ -53,7 +53,15 @@ services:
         sync: false
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         sync: false
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
       - key: SUPPORT_EMAIL
+        sync: false
+      - key: OWNER_EMAIL
         sync: false
       - key: TURNSTILE_SITE_KEY
         sync: false
