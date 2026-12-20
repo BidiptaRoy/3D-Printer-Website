@@ -1,5 +1,6 @@
 import mimetypes
 
+from django.contrib import admin
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
@@ -28,7 +29,7 @@ def _error(message: str, status: int) -> JsonResponse:
 def presign(request):
     """Where the browser should send a file. Posts `kind`, `filename` and `size`."""
     kind = KINDS.get(request.POST.get("kind", ""))
-    is_staff = request.user.is_active and request.user.is_staff
+    is_staff = admin.site.has_permission(request)  # signed in with the second factor too
     if kind is None or (kind.staff_only and not is_staff):
         return _error("That upload isn't allowed.", 403)
     if not is_staff:

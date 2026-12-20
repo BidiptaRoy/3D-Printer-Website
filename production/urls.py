@@ -7,7 +7,7 @@ app_name = "production"
 
 
 def staff(route: str, view, name: str):
-    """Every page here needs a staff login, exactly like the admin's own."""
+    """Every page here needs a staff login with its second factor, exactly like the admin's own."""
     return path(route, admin.site.admin_view(view), name=name)
 
 

@@ -1,0 +1,35 @@
+{% extends "admin/login.html" %}
+
+{% comment %}Django's admin login plus the second-factor code (core/admin_site.py).{% endcomment %}
+
+{% block content %}
+{% if form.errors and not form.non_field_errors %}
+<p class="errornote">Please correct the error below.</p>
+{% endif %}
+
+{% for error in form.non_field_errors %}
+<p class="errornote">{{ error }}</p>
+{% endfor %}
+
+<div id="content-main">
+<form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+  <div class="form-row">
+    {{ form.username.errors }}
+    {{ form.username.label_tag }} {{ form.username }}
+  </div>
+  <div class="form-row">
+    {{ form.password.errors }}
+    {{ form.password.label_tag }} {{ form.password }}
+    <input type="hidden" name="next" value="{{ next }}">
+  </div>
+  <div class="form-row">
+    {{ form.otp_token.errors }}
+    {{ form.otp_token.label_tag }} {{ form.otp_token }}
+    <div class="help">{{ form.otp_token.help_text }} First time? Leave it blank to set up your app.</div>
+  </div>
+  <div class="submit-row">
+    <input type="submit" value="Log in">
+  </div>
+</form>
+</div>
+{% endblock %}

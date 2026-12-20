@@ -6,6 +6,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.urls import reverse
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from favors.models import QuoteRequest
 from figurines.models import CustomRequest
@@ -59,8 +60,12 @@ def test_every_page_is_for_staff_only(client, pattern):
     )
     page = url(pattern.name, *args)
     customer = get_user_model().objects.create_user("customer", password="x")
+    # Staff who gave only their password, with an authenticator app set up and without one.
+    enrolled = get_user_model().objects.create_superuser("enrolled", password="x")
+    TOTPDevice.objects.create(user=enrolled, name="App", confirmed=True)
+    new = get_user_model().objects.create_superuser("new", password="x")
 
-    for visitor in (None, customer):
+    for visitor in (None, customer, enrolled, new):
         if visitor:
             client.force_login(visitor)
         for method in (client.get, client.post):

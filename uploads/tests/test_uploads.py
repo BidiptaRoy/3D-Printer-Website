@@ -11,6 +11,7 @@ from django.core.files.storage import storages
 from django.test import Client
 from django.urls import reverse
 
+from conftest import verify_otp
 from uploads.forms import UploadField
 from uploads.kinds import KINDS, looks_right
 from uploads.services import check_upload, start_upload
@@ -72,7 +73,9 @@ def test_wrong_types_and_sizes_are_refused(client, r2, overrides, message):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("kind", ["print-file", "preview", "product-photo", "product-model"])
-def test_customers_cannot_use_staff_uploads(client, r2, kind):
+def test_only_staff_past_both_login_steps_can_use_staff_uploads(client, admin_user, r2, kind):
+    assert ask(client, kind=kind).status_code == 403
+    client.force_login(admin_user)  # the password only
     assert ask(client, kind=kind).status_code == 403
 
 
@@ -105,7 +108,9 @@ def test_customers_are_rate_limited_and_staff_are_not(client, admin_user, r2):
     codes = [ask(client).status_code for _ in range(PUBLIC_UPLOADS_PER_HOUR + 1)]
 
     assert codes == [200] * PUBLIC_UPLOADS_PER_HOUR + [429]
-    client.force_login(admin_user)
+    client.force_login(admin_user)  # the password only: still treated like a customer
+    assert ask(client).status_code == 429
+    verify_otp(client, admin_user)
     assert ask(client).status_code == 200
 
 

@@ -34,13 +34,17 @@ def _normalize_admin_url(value: str) -> str:
 ADMIN_URL = _normalize_admin_url(env("DJANGO_ADMIN_URL"))
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    # django.contrib.admin, with the two-factor site (core/admin_site.py) as `admin.site`.
+    "core.admin_config.SecureAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.forms",  # for FORM_RENDERER
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     "axes",
     "anymail",
     "csp",
@@ -68,6 +72,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "core.middleware.AdminIdleTimeoutMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -121,11 +126,24 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 SESSION_COOKIE_HTTPONLY = True
 ADMIN_IDLE_TIMEOUT_MINUTES = env.int("ADMIN_IDLE_TIMEOUT_MINUTES", default=60)
 
-# --- Staff login: password, with a django-axes lockout after repeated failures.
+# --- Staff login: password and authenticator code (core/admin_site.py), with a django-axes lockout
+# after repeated failures.
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesStandaloneBackend",  # must be first: refuses locked-out logins
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+
+def _totp_issuer(device) -> str:
+    """The account's label in the authenticator app."""
+    from django.conf import settings
+
+    return f"{settings.BRAND_NAME} staff"
+
+
+OTP_TOTP_ISSUER = _totp_issuer
+# Never show a device's secret (key or QR code) on django-otp's own admin pages.
+OTP_ADMIN_HIDE_SENSITIVE_DATA = True
 # 5 failures for one username from one IP lock that pair for an hour. Locking by username alone
 # would let anyone lock the owner out of their own admin.
 AXES_FAILURE_LIMIT = 5
