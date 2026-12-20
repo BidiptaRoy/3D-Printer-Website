@@ -4,7 +4,7 @@
   <section class="hero">
     <h1>{{ store.hero_title }}</h1>
     <p class="lead">{{ store.hero_text }}</p>
-    <p class="actions"><a class="btn" href="{% url 'catalog:list' %}">Shop</a></p>
+    <p class="actions"><a class="btn" href="{% url 'figurines:new' %}">Order a custom figurine</a> <a class="btn btn--plain" href="{% url 'catalog:list' %}">Shop</a></p>
   </section>
 
   {% if featured %}

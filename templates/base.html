@@ -17,6 +17,7 @@
       <a class="brand" href="{% url 'core:home' %}">{{ brand_name }}</a>
       <nav class="site-nav" aria-label="Main">
         <a href="{% url 'catalog:list' %}">Shop</a>
+        <a href="{% url 'figurines:new' %}">Custom figurine</a>
         <a href="{% url 'core:page' 'faq' %}">FAQ</a>
         <a href="{% url 'orders:cart' %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
       </nav>

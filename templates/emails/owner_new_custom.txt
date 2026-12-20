@@ -1,0 +1,10 @@
+{% load site_tags %}{% autoescape off %}Subject: New custom figurine {{ order.reference }}: {{ order.total|money }}
+
+{{ order.name }}, {{ order.city }}, {{ order.state }}
+{{ custom_request.size }} cm, {% if custom_request.base %}engraved base: "{{ custom_request.engraving_text }}"{% else %}no base{% endif %}
+Deposit paid: {{ order.deposit|money }}
+{% if custom_request.notes %}
+Notes:
+{{ custom_request.notes }}
+{% endif %}
+{{ staff_url }}{% endautoescape %}

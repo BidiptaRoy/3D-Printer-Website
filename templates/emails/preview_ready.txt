@@ -1,0 +1,10 @@
+{% autoescape off %}Subject: Your 3D preview is ready ({{ order.reference }})
+
+Hi {{ order.name }},
+
+Your figurine is ready to look at. Turn it around, then approve it or tell us what to change:
+{{ order_url }}
+
+We start printing once you've approved it and paid the balance.
+
+{{ brand_name }}{% endautoescape %}

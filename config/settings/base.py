@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "catalog",
     "orders",
     "payments",
+    "figurines",
 ]
 
 MIDDLEWARE = [
@@ -221,6 +222,8 @@ CONTENT_SECURITY_POLICY = {
 # --- Shipping and tax: which implementation the store uses (orders/shipping/, orders/tax.py).
 SHIPPING_PROVIDER = "flat_rate"
 TAX_CALCULATOR = "state_rates"
+# Who turns a customer's photos into a 3D model (figurines/modeling/).
+MODEL_PROVIDER = "manual"
 
 # --- Payments: Stripe Checkout. Test keys in development; live keys only in production. ---
 PAYMENT_PROVIDER = "stripe"

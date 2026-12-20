@@ -1,0 +1,9 @@
+{% autoescape off %}Subject: Order {{ order.reference }} is paid in full
+
+Hi {{ order.name }},
+
+Thank you! Your balance came through, and your figurine is next in line to print. We'll email you when it starts.
+
+{{ order_url }}
+
+{{ brand_name }}{% endautoescape %}

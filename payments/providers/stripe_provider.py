@@ -34,13 +34,13 @@ def from_cents(cents: int) -> Decimal:
     return (Decimal(cents) / 100).quantize(Decimal("0.01"))
 
 
-def _line(name: str, amount: Decimal, quantity: int = 1) -> dict:
+def _line(name: str, amount: Decimal, quantity: int = 1, **product) -> dict:
     return {
         "quantity": quantity,
         "price_data": {
             "currency": CURRENCY,
             "unit_amount": to_cents(amount),
-            "product_data": {"name": name[:250]},
+            "product_data": {"name": name[:250], **product},
         },
     }
 
@@ -49,8 +49,16 @@ def _line_items(order: Order, kind: str) -> list[dict]:
     """What the customer sees on Stripe's page. Adds up to `order.amount_for(kind)`."""
     if kind != PaymentKind.FULL:
         what = ", ".join(item.title for item in order.items.all())
-        label = PaymentKind(kind).label
-        return [_line(f"{label} for order {order.reference}: {what}", order.amount_for(kind))]
+        name = f"{PaymentKind(kind).label} for order {order.reference}: {what}"
+        # The whole price, before they pay part of it.
+        extras = " and ".join(["shipping", *(["sales tax"] if order.tax else [])])
+        explanation = f"The total is ${order.total}, including {extras}. "
+        if kind == PaymentKind.DEPOSIT:
+            rest = order.amount_for(PaymentKind.BALANCE)
+            explanation += f"The balance of ${rest} is due after you approve the 3D preview."
+        else:
+            explanation += f"You've already paid ${order.deposit}."
+        return [_line(name, order.amount_for(kind), description=explanation)]
     lines = [_line(item.title, item.unit_price, item.quantity) for item in order.items.all()]
     if order.shipping:
         lines.append(_line("Shipping", order.shipping))

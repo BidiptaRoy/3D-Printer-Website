@@ -1,0 +1,11 @@
+{% load site_tags %}{% autoescape off %}Subject: We've got your figurine order {{ order.reference }}
+
+Hi {{ order.name }},
+
+Thank you! Your {{ order.deposit|money }} deposit came through and we'll start on your 3D model. We'll email you when there's a preview to look at.
+
+{% include "emails/_summary.txt" %}
+Follow your order here, and keep this link private:
+{{ order_url }}
+
+{{ brand_name }}{% endautoescape %}
