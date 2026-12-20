@@ -1,0 +1,29 @@
+# Secrets: never commit. .env.example (names only) is the exception.
+.env
+.env.*
+!.env.example
+
+# Personal Claude Code overrides
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django local artifacts
+*.sqlite3
+media/
+.test-media/
+staticfiles/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+requirements-audit.txt
