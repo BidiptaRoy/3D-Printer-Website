@@ -6,12 +6,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import Product
+from core.csp import allow_model_viewer
 from core.ratelimit import rate_limit
 from payments.providers import PaymentError, get_provider
 
 from .cart import Cart
 from .forms import AddToCartForm, CustomerForm
-from .models import Order
+from .models import Order, PaymentKind
 from .services import NewItem, create_order
 
 logger = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ def send_to_payment(request, order: Order):
 
 
 @never_cache
+@allow_model_viewer
 @require_GET
 def status(request, token: str):
     """The customer's page for one order. The secret token in its address is the only key."""
@@ -111,6 +113,12 @@ def status(request, token: str):
         "next_refresh": refreshes + 1 if confirming and refreshes < MAX_REFRESHES else None,
         "steps": progress(order),
     }
+    if order.kind == Order.Kind.CUSTOM:
+        from figurines.views import status_context  # figurines builds on this module
+
+        context |= {"balance": order.amount_for(PaymentKind.BALANCE)}
+        context |= status_context(order.custom_request)
+        return render(request, "figurines/status.html", context)
     return render(request, "orders/status.html", context)
 
 

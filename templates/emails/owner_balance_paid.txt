@@ -1,0 +1,5 @@
+{% autoescape off %}Subject: Ready to print: {{ order.reference }}
+
+{{ order.name }} approved the preview and paid the balance.
+
+{{ staff_url }}{% endautoescape %}

@@ -10,6 +10,8 @@ from django.dispatch import receiver
 from django.utils.functional import empty
 
 from catalog.models import Product, ShippingClass
+from figurines.models import CustomRequest, FigurineSize
+from figurines.services import FigurineDetails, create_custom_request
 from orders.models import Order
 from orders.services import NewItem, create_order
 from uploads.storage import private_files
@@ -112,6 +114,38 @@ def make_order(product):
         return create_order(
             kind=Order.Kind.CATALOG, customer={**CUSTOMER, **customer}, items=[item]
         )
+
+    return _make
+
+
+@pytest.fixture
+def make_custom(db):
+    """An 8 cm figurine with a base: 74.00 + 7.00 shipping + 4.63 MA tax = 85.63, of which 42.82
+    is the deposit. Unpaid, unless it's given a later `status`: then it has what that step needs."""
+
+    def _make(status=CustomRequest.Status.AWAITING_DEPOSIT, **customer) -> CustomRequest:
+        steps = list(CustomRequest.Status)
+        details = FigurineDetails(
+            size=FigurineSize.objects.get(height_cm=8),
+            photo_keys=["photos/front.jpg", "photos/side.jpg"],
+            with_base=True,
+            engraving_text="Biscuit, 2026",
+            notes="He has one white paw.",
+        )
+        custom_request = create_custom_request({**CUSTOMER, **customer}, details)
+        order, reached = custom_request.order, steps.index(status)
+        if reached >= steps.index(CustomRequest.Status.RECEIVED):
+            custom_request.deposit_paid = True
+            order.status = Order.Status.RECEIVED
+        if reached >= steps.index(CustomRequest.Status.PREVIEW_READY):
+            custom_request.preview_glb = "previews/biscuit.glb"
+        if reached >= steps.index(CustomRequest.Status.PRINTING):
+            custom_request.balance_paid = True
+            order.status = Order.Status.PRINTING
+        custom_request.status = status
+        order.save()
+        custom_request.save()
+        return custom_request
 
     return _make
 

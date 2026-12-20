@@ -1,0 +1,47 @@
+{% extends "orders/status.html" %}
+{% load site_tags static %}
+
+{% block head %}
+  {% if custom.preview_visible %}<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>{% endif %}
+  {% if poll %}<script src="{% static 'js/order-poll.js' %}" defer></script>{% endif %}
+{% endblock %}
+
+{% block next_step %}
+  {% if poll %}<p class="notice" data-poll-url="{% url 'figurines:status_json' order.token %}" data-poll-status="{{ custom.status }}/{{ custom.ai_status }}">We're building your 3D model now. This page updates by itself.</p>{% endif %}
+
+  {% if custom.preview_visible %}
+    <h2>Your 3D preview</h2>
+    {% include "core/_model_viewer.html" with src=custom.preview_glb.url alt="Your figurine, a 3D model you can turn around" %}
+    <p class="muted small">Drag to turn it around, pinch or scroll to zoom. Colors can look slightly different in print.</p>
+  {% endif %}
+
+  {% if can_decide %}
+    <form method="post" action="{% url 'figurines:approve' order.token %}" class="notice">
+      {% csrf_token %}
+      <input type="hidden" name="preview" value="{{ custom.preview_glb.name }}">
+      <p>Happy with it? Once you approve, we ask for the balance and start printing. <strong>Approved figurines can't be refunded.</strong></p>
+      <button class="btn">Approve this preview</button>
+    </form>
+    {% if revisions_left %}
+      <details class="notice">
+        <summary>Request changes ({{ revisions_left }} of {{ max_revisions }} left)</summary>
+        <form method="post" action="{% url 'figurines:changes' order.token %}">
+          {% csrf_token %}
+          {% include "core/_honeypot.html" with form=changes_form %}
+          {{ changes_form.comment.as_field_group }}
+          <button class="btn btn--plain">Send changes</button>
+        </form>
+      </details>
+    {% else %}
+      <p class="muted">You've used all {{ max_revisions }} rounds of changes.{% if support_email %} If something is still wrong, write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>.{% endif %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
+
+{% block after_totals %}
+  <table class="totals">
+    <tr><td>Deposit{% if custom.deposit_paid %} (paid){% endif %}</td><td class="num">{{ order.deposit|money }}</td></tr>
+    <tr><td>Balance{% if custom.balance_paid %} (paid){% elif custom.status != "approved" %} (after you approve the preview){% endif %}</td><td class="num">{{ balance|money }}</td></tr>
+  </table>
+  {% if custom.engraving_text %}<p>Engraving: “{{ custom.engraving_text }}”</p>{% endif %}
+{% endblock %}

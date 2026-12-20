@@ -1,0 +1,7 @@
+{% autoescape off %}Subject: Changes requested on {{ order.reference }}
+
+{{ order.name }} wants changes to the preview:
+
+{{ comment }}
+
+{{ staff_url }}{% endautoescape %}

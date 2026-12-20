@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -42,6 +42,18 @@ class StoreSettings(models.Model):
         "charge sales tax",
         default=True,
         help_text="The rates are under State tax rates. Off: no order is charged tax.",
+    )
+
+    engraved_base_price = models.DecimalField(
+        max_digits=6, decimal_places=2, default=Decimal("15.00"), validators=[MinValueValidator(0)]
+    )
+    deposit_percent = models.PositiveSmallIntegerField(
+        default=50,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        help_text="Paid up front on a custom figurine, as a share of the whole total.",
+    )
+    max_revisions = models.PositiveSmallIntegerField(
+        default=2, help_text="How often a customer can ask for changes to a preview."
     )
 
     class Meta:

@@ -1,0 +1,9 @@
+{% load site_tags %}{% autoescape off %}Subject: Preview approved{% if balance_due %}: {{ order.amount_due|money }} left to pay{% endif %} ({{ order.reference }})
+
+Hi {{ order.name }},
+
+Thanks for approving your preview.{% if balance_due %} The balance is {{ order.amount_due|money }}. Pay it here and we'll start printing:
+{{ order_url }}{% else %} We'll start printing soon. Follow it here:
+{{ order_url }}{% endif %}
+
+{{ brand_name }}{% endautoescape %}

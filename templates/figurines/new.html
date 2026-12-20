@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load site_tags static %}
+
+{% block title %}Custom figurine · {{ brand_name }}{% endblock %}
+
+{% block head %}{{ form.media }}{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1>Order a custom figurine</h1>
+    <ol>
+      <li>Send us photos and pay a {{ store.deposit_percent }}% deposit.</li>
+      <li>We model it in 3D and email you a preview you can turn around.</li>
+      <li>Approve it, or ask for changes up to {{ store.max_revisions }} times.</li>
+      <li>Pay the balance, and we print and ship it.</li>
+    </ol>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "core/_form_errors.html" %}
+      {% include "core/_honeypot.html" %}
+      <h2>Your figurine</h2>
+      {{ form.photos.as_field_group }}
+      {{ form.size.as_field_group }}
+      <div class="field"><label class="check">{{ form.with_base }} {{ form.with_base.label }}</label>{{ form.with_base.errors }}</div>
+      {{ form.engraving_text.as_field_group }}
+      {{ form.notes.as_field_group }}
+      {% include "orders/_customer_fields.html" %}
+      {% include "core/_turnstile.html" %}
+      <p class="muted">
+        Shipping is {{ store.shipping_figurine|money }}{% if store.free_shipping_from %}, free from {{ store.free_shipping_from|money }}{% endif %}, plus sales tax where it applies.
+        Custom figurines can't be refunded once you approve the preview. See <a href="{% url 'core:page' 'returns' %}">Returns</a> and <a href="{% url 'core:page' 'terms' %}">Terms</a>.
+      </p>
+      <button class="btn">Continue to the deposit</button>
+    </form>
+  </div>
+{% endblock %}
