@@ -41,8 +41,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "axes",
+    "anymail",
     "csp",
     "core",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -143,8 +145,28 @@ SITE_URL = (env("SITE_URL", default="") or env("RENDER_EXTERNAL_URL", default=""
 # Pre-launch: until this is on, robots.txt turns crawlers away and every page says noindex.
 SITE_INDEXABLE = env.bool("SITE_INDEXABLE", default=False)
 
-# Shown in the footer and used as the reply-to address of customer emails.
+# --- Email (notifications/emails.py): Resend or Postmark through django-anymail. Switching
+# provider is only these two variables; nothing else in the code knows which one is used.
+EMAIL_PROVIDER = env("EMAIL_PROVIDER", default="")
+_ANYMAIL_PROVIDERS = {
+    "resend": ("anymail.backends.resend.EmailBackend", "RESEND_API_KEY"),
+    "postmark": ("anymail.backends.postmark.EmailBackend", "POSTMARK_SERVER_TOKEN"),
+}
+if EMAIL_PROVIDER:
+    if EMAIL_PROVIDER not in _ANYMAIL_PROVIDERS:
+        raise ImproperlyConfigured(
+            f"EMAIL_PROVIDER must be one of: {', '.join(_ANYMAIL_PROVIDERS)}."
+        )
+    EMAIL_BACKEND, _api_key_setting = _ANYMAIL_PROVIDERS[EMAIL_PROVIDER]
+    ANYMAIL = {
+        _api_key_setting: env("EMAIL_API_KEY", default=""),
+        "REQUESTS_TIMEOUT": 10,  # seconds; a customer may be waiting on this request
+    }
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="") or "orders@localhost"
+# Shown in the footer and used as the reply-to address of every email.
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", default="")
+# Where the site tells the owner about orders, quote requests and problems.
+OWNER_EMAIL = env("OWNER_EMAIL", default="")
 
 # --- Cloudflare Web Analytics. Blank = off: no script on any page.
 CLOUDFLARE_ANALYTICS_TOKEN = env("CLOUDFLARE_ANALYTICS_TOKEN", default="").strip()

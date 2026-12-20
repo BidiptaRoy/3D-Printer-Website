@@ -8,3 +8,5 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 BRAND_NAME = "Test Brand"
 SITE_URL = "https://testserver"
 SUPPORT_EMAIL = "hello@example.com"
+OWNER_EMAIL = "owner@example.com"
+DEFAULT_FROM_EMAIL = "orders@mail.example.com"

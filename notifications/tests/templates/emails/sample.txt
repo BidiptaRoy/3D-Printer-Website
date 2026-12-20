@@ -1,0 +1,7 @@
+{% autoescape off %}Subject: Order {{ reference }} for {{ name }}
+
+Hi {{ name }},
+
+Your order: {{ site_url }}/orders/abc/
+
+{{ brand_name }}{% endautoescape %}

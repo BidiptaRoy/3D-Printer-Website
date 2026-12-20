@@ -47,6 +47,9 @@ jobs:
           TRUSTED_PROXY_COUNT: "2"
           TURNSTILE_SITE_KEY: ci-dummy-site-key
           TURNSTILE_SECRET_KEY: ci-dummy-secret
+          EMAIL_PROVIDER: resend
+          EMAIL_API_KEY: ci-dummy
+          OWNER_EMAIL: owner@example.com
         run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Dependency audit
         run: uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements-audit.txt && uv run pip-audit -r requirements-audit.txt
