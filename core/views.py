@@ -2,12 +2,16 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 
+from catalog.models import Product
 from core.markdown import render_markdown
 from core.models import Page, StoreSettings
 
 
 def home(request):
-    return render(request, "core/home.html", {"store": StoreSettings.load()})
+    featured = Product.objects.for_sale().filter(featured=True).with_cards()
+    return render(
+        request, "core/home.html", {"store": StoreSettings.load(), "featured": featured[:6]}
+    )
 
 
 def page(request, slug: str):

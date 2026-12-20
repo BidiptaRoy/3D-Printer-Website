@@ -79,3 +79,10 @@ th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px 
   .cols { grid-template-columns: 1fr 1fr; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 }
+
+/* Shop */
+.product-grid { list-style: none; padding: 0; }
+.product-card img, .product-card__empty { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); background: var(--surface); }
+.product-card h3 { font-size: 1.05rem; margin: 0.75rem 0 0.25rem; }
+.product-card p { margin: 0; }
+.viewer { width: 100%; height: min(28rem, 70vh); background: var(--surface); border-radius: var(--radius); }

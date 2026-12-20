@@ -15,6 +15,7 @@ You need [uv](https://docs.astral.sh/uv/). No accounts or `.env` file are needed
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
+uv run python manage.py seed_demo       # optional: two sample products
 uv run python manage.py runserver
 ```
 

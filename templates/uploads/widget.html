@@ -1,7 +1,9 @@
-<div class="upload" data-upload data-name="{{ widget.name }}" data-kind="{{ widget.kind.name }}"
+{# The file input has the field's name because the admin renumbers `name` when it adds a row, #}
+{# and upload.js copies it. Its own value is always cleared, so it only ever posts "". #}
+<div class="upload" data-upload data-kind="{{ widget.kind.name }}"
      data-presign-url="{% url 'uploads:presign' %}" data-max-files="{{ widget.max_files }}"
      data-max-bytes="{{ widget.kind.max_bytes|stringformat:'d' }}" data-extensions="{{ widget.kind.types|join:',' }}">
-  <input type="file" id="{{ widget.attrs.id }}" accept="{{ widget.kind.accept }}"{% if widget.max_files > 1 %} multiple{% endif %}>
+  <input type="file" name="{{ widget.name }}" id="{{ widget.attrs.id }}" accept="{{ widget.kind.accept }}"{% if widget.max_files > 1 %} multiple{% endif %}>
   <ul class="upload__list" data-upload-list aria-live="polite">
     {% for token in widget.tokens %}
       <li data-upload-item>

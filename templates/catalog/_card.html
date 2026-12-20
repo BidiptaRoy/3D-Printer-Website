@@ -1,0 +1,12 @@
+{% load site_tags %}
+<li class="card product-card">
+  {% with image=product.main_image %}
+    {% if image %}
+      <img src="{{ image.image.url }}" alt="{{ image.alt|default:product.name }}" width="400" height="400" loading="lazy">
+    {% else %}
+      <div class="product-card__empty" aria-hidden="true"></div>
+    {% endif %}
+  {% endwith %}
+  <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+  <p class="muted">From {{ product.price_from|money }}</p>
+</li>

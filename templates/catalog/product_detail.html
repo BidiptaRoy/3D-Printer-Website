@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load site_tags static %}
+
+{% block title %}{{ product.name }} · {{ brand_name }}{% endblock %}
+
+{% block head %}
+  {% if product.model_glb %}<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="cols">
+    <div>
+      {% if product.model_glb %}
+        {% include "core/_model_viewer.html" with src=product.model_glb.url alt=product.name|add:", a 3D model you can turn around" %}
+        <p class="muted small">Drag to turn it around.</p>
+      {% endif %}
+      {% for image in product.images.all %}
+        <p><img src="{{ image.image.url }}" alt="{{ image.alt|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}></p>
+      {% endfor %}
+    </div>
+    <div>
+      <h1>{{ product.name }}</h1>
+      <div class="prose">{{ description|safe }}</div>
+      {% block purchase %}
+        <h2>Options</h2>
+        <table>
+          {% for variant in variants %}
+            <tr><td>{{ variant.options|default:"Standard" }}</td><td class="num">{{ variant.price|money }}</td></tr>
+          {% endfor %}
+          {% for add_on in add_ons %}
+            <tr><td>Add {{ add_on.name }}</td><td class="num">+{{ add_on.price|money }}</td></tr>
+          {% endfor %}
+        </table>
+      {% endblock %}
+    </div>
+  </div>
+{% endblock %}
