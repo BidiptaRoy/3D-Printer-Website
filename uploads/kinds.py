@@ -13,6 +13,7 @@ PHOTOS = {
 }
 PRINT_FILES = {".stl": "model/stl", ".3mf": "model/3mf"}
 PREVIEWS = {".glb": "model/gltf-binary"}
+SLICED = {".gcode": "text/x.gcode"}
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ KINDS = {
         UploadKind("photo", "private", "customer-photos", PHOTOS, 10 * MB, staff_only=False),
         UploadKind("print-file", "private", "print-files", PRINT_FILES, 50 * MB),
         UploadKind("preview", "private", "previews", PREVIEWS, 50 * MB),
+        UploadKind("gcode", "private", "gcode", SLICED, 200 * MB),  # from the print agent
         UploadKind("product-photo", "default", "products", PHOTOS, 10 * MB),
         UploadKind("product-model", "default", "products/3d", PREVIEWS, 50 * MB),
     )
@@ -65,6 +67,8 @@ def looks_right(extension: str, start: bytes, size: int) -> bool:
         return start.startswith(b"glTF") and int.from_bytes(start[4:8], "little") == 2
     if extension == ".3mf":  # a zip
         return start.startswith(b"PK\x03\x04")
+    if extension == ".gcode":  # plain text
+        return b"\0" not in start
     if extension == ".stl":
         # Text STLs start with "solid". Binary ones have no signature, but their size follows
         # from the triangle count at byte 80.

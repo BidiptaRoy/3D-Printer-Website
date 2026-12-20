@@ -37,6 +37,14 @@ def check_proxy_count(app_configs, **kwargs):
 
 
 @register(Tags.security, deploy=True)
+def check_print_agent_token(app_configs, **kwargs):
+    """It's the only thing protecting the print agent's API, so it can't be guessable."""
+    if 0 < len(settings.PRINT_AGENT_TOKEN) < 32:
+        return [Error("PRINT_AGENT_TOKEN needs at least 32 characters.", id="core.E005")]
+    return []
+
+
+@register(Tags.security, deploy=True)
 def check_site_settings(app_configs, **kwargs):
     errors = []
     if not settings.SITE_URL.startswith("https://"):
