@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}Cart · {{ brand_name }}{% endblock %}
+
+{% block content %}
+  <h1>Cart</h1>
+  {% if lines %}
+    <ul class="lines">
+      {% for line in lines %}
+        <li class="lines__item">
+          <div>
+            <a href="{{ line.variant.product.get_absolute_url }}">{{ line.variant.product.name }}</a>
+            {% if line.variant.options %}<span class="muted">{{ line.variant.options }}</span>{% endif %}
+            {% for add_on in line.add_ons %}<div class="muted small">+ {{ add_on.name }}</div>{% endfor %}
+          </div>
+          <form method="post" action="{% url 'orders:cart_update' %}" class="lines__form">
+            {% csrf_token %}
+            <input type="hidden" name="key" value="{{ line.key }}">
+            <label class="small" for="quantity-{{ line.key }}">Quantity</label>
+            <input class="quantity" type="number" id="quantity-{{ line.key }}" name="quantity" min="1" max="20" value="{{ line.quantity }}">
+            <button class="btn btn--plain btn--small">Update</button>
+            <button class="btn btn--plain btn--small" name="quantity" value="0" formnovalidate aria-label="Remove {{ line.variant }}">Remove</button>
+          </form>
+          <strong class="num">{{ line.total|money }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="lead">Subtotal <strong>{{ subtotal|money }}</strong></p>
+    <p class="muted">Shipping and any sales tax are added once you enter your address.</p>
+    <p class="actions">
+      <a class="btn" href="{% url 'orders:checkout' %}">Check out</a>
+      <a href="{% url 'catalog:list' %}">Keep shopping</a>
+    </p>
+  {% else %}
+    <p>Your cart is empty.</p>
+    <p><a class="btn" href="{% url 'catalog:list' %}">Go to the shop</a></p>
+  {% endif %}
+{% endblock %}

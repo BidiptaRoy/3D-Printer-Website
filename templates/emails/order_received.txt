@@ -1,0 +1,11 @@
+{% autoescape off %}Subject: We've got your order {{ order.reference }}
+
+Hi {{ order.name }},
+
+Thank you! Your payment came through and we've started on your order.
+
+{% include "emails/_summary.txt" %}
+Follow it here, and keep this link private:
+{{ order_url }}
+
+{{ brand_name }}{% endautoescape %}

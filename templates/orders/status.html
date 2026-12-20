@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}Order {{ order.reference }} · {{ brand_name }}{% endblock %}
+
+{% block meta %}{% if next_refresh %}<meta http-equiv="refresh" content="4;url=?paid={{ next_refresh }}">{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1>Order {{ order.reference }}</h1>
+
+    {% if order.status == "cancelled" %}
+      <p class="notice">This order was cancelled. Questions? Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+    {% else %}
+      <ol class="steps">
+        {% for step in steps %}
+          <li class="steps__item{% if step.done %} steps__item--done{% endif %}"{% if step.current %} aria-current="step"{% endif %}>{{ step.label }}</li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if confirming %}
+      <p class="notice notice--success" role="status">
+        Thank you! We're confirming your payment with Stripe.
+        {% if next_refresh %}This page updates by itself.{% else %}It's taking longer than usual, but you don't need to pay again. We'll email you when it's confirmed.{% endif %}
+      </p>
+    {% endif %}
+
+    {% block next_step %}{% endblock %}
+
+    {% if due %}
+      <form method="post" action="{% url 'orders:pay' order.token %}" class="notice">
+        {% csrf_token %}
+        <p>{% if due == "full" %}This order isn't paid yet.{% elif due == "deposit" %}We'll start once your deposit is paid.{% else %}Pay the balance and we'll start printing.{% endif %}</p>
+        <button class="btn">Pay {{ order.amount_due|money }}</button>
+      </form>
+    {% endif %}
+
+    {% if order.tracking_url %}
+      <p class="notice notice--success">Shipped with {{ order.get_carrier_display }}: <a href="{{ order.tracking_url }}" rel="noopener noreferrer">{{ order.tracking_number }}</a></p>
+    {% endif %}
+
+    <h2>Summary</h2>
+    {% include "orders/_totals.html" %}
+    {% block after_totals %}{% endblock %}
+
+    <h2>Shipping to</h2>
+    <address>
+      {{ order.name }}<br>
+      {{ order.address1 }}<br>
+      {% if order.address2 %}{{ order.address2 }}<br>{% endif %}
+      {{ order.city }}, {{ order.state }} {{ order.zip_code }}
+    </address>
+    <p class="muted small">Keep this page's link private: anyone who has it can see this order.{% if order.status == "pending" %} We'll email it to you once you've paid.{% else %} It's in the emails we sent you too.{% endif %}</p>
+  </div>
+{% endblock %}

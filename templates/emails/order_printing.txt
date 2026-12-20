@@ -1,0 +1,9 @@
+{% autoescape off %}Subject: Order {{ order.reference }} is printing
+
+Hi {{ order.name }},
+
+Your order is on the printer. We'll email you a tracking link when it ships.
+
+{{ order_url }}
+
+{{ brand_name }}{% endautoescape %}

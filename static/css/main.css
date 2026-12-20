@@ -86,3 +86,15 @@ th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px 
 .product-card h3 { font-size: 1.05rem; margin: 0.75rem 0 0.25rem; }
 .product-card p { margin: 0; }
 .viewer { width: 100%; height: min(28rem, 70vh); background: var(--surface); border-radius: var(--radius); }
+
+/* Cart and orders */
+.lines { list-style: none; padding: 0; }
+.lines__item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+.lines__item > :first-child { flex: 1 1 12rem; }
+.lines__form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.quantity { width: 4.5rem; padding: 0.35rem; font: inherit; }
+.steps { display: grid; gap: 0.25rem; list-style: none; padding: 0; }
+.steps__item { padding: 0.35rem 0.75rem; border-left: 4px solid var(--line); color: var(--muted); }
+.steps__item--done { border-color: var(--good); color: var(--text); }
+.steps__item[aria-current] { font-weight: 700; }
+address { font-style: normal; margin-bottom: 1rem; }

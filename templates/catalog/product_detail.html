@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load site_tags static %}
+{% load static %}
 
 {% block title %}{{ product.name }} · {{ brand_name }}{% endblock %}
 
@@ -21,17 +21,13 @@
     <div>
       <h1>{{ product.name }}</h1>
       <div class="prose">{{ description|safe }}</div>
-      {% block purchase %}
-        <h2>Options</h2>
-        <table>
-          {% for variant in variants %}
-            <tr><td>{{ variant.options|default:"Standard" }}</td><td class="num">{{ variant.price|money }}</td></tr>
-          {% endfor %}
-          {% for add_on in add_ons %}
-            <tr><td>Add {{ add_on.name }}</td><td class="num">+{{ add_on.price|money }}</td></tr>
-          {% endfor %}
-        </table>
-      {% endblock %}
+      <form method="post" action="{% url 'orders:cart_add' product.slug %}">
+        {% csrf_token %}
+        {{ form.variant.as_field_group }}
+        {% if form.add_ons %}{{ form.add_ons.as_field_group }}{% endif %}
+        {{ form.quantity.as_field_group }}
+        <button class="btn">Add to cart</button>
+      </form>
     </div>
   </div>
 {% endblock %}

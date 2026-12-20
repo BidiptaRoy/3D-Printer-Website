@@ -143,7 +143,7 @@ def test_the_recipient_is_not_written_to_the_server_log(resend_api, caplog):
 # ---------- Transactions ----------
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_on_commit_sends_after_the_commit_and_not_after_a_rollback():
     with transaction.atomic():
         emails.send_email_on_commit("sample", "pat@example.com", CONTEXT)
@@ -156,7 +156,7 @@ def test_on_commit_sends_after_the_commit_and_not_after_a_rollback():
     assert len(mail.outbox) == 1
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_the_owner_gets_a_separate_email():
     emails.send_email_on_commit("sample", "pat@example.com", CONTEXT)
     emails.notify_owner("sample", CONTEXT)

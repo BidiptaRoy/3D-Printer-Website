@@ -1,0 +1,16 @@
+{# Contact details and address (orders.forms.CustomerForm). #}
+<h2>Your details</h2>
+{{ form.name.as_field_group }}
+<div class="form-row">
+  {{ form.email.as_field_group }}
+  {{ form.phone.as_field_group }}
+</div>
+<h2>Shipping address</h2>
+<p class="muted">We ship within the United States.</p>
+{{ form.address1.as_field_group }}
+{{ form.address2.as_field_group }}
+<div class="form-row">
+  {{ form.city.as_field_group }}
+  {{ form.state.as_field_group }}
+</div>
+{{ form.zip_code.as_field_group }}

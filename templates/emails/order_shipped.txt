@@ -1,0 +1,10 @@
+{% autoescape off %}Subject: Order {{ order.reference }} is on its way
+
+Hi {{ order.name }},
+
+Your order has shipped with {{ order.get_carrier_display }}. Track it here:
+{{ order.tracking_url }}
+
+Tracking number: {{ order.tracking_number }}
+
+{{ brand_name }}{% endautoescape %}

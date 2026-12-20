@@ -21,6 +21,11 @@ uv run python manage.py runserver
 
 The store is at <http://127.0.0.1:8000/> and the staff pages at <http://127.0.0.1:8000/staff-dev/>.
 
+To try real Stripe test payments, put `STRIPE_SECRET_KEY` (an `sk_test_…` key) in `.env`, run
+`stripe listen --forward-to 127.0.0.1:8000/payments/webhooks/stripe/` with the
+[Stripe CLI](https://docs.stripe.com/stripe-cli), and put the `whsec_…` secret it prints in
+`STRIPE_WEBHOOK_SECRET`.
+
 ## Before every pull request
 
 ```

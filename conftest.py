@@ -1,12 +1,17 @@
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
+import stripe
 from django.core.cache import cache
 from django.core.signals import setting_changed
 from django.dispatch import receiver
 from django.utils.functional import empty
 
 from catalog.models import Product, ShippingClass
+from orders.models import Order
+from orders.services import NewItem, create_order
 from uploads.storage import private_files
 
 TURNSTILE_PASS = "test-turnstile-pass"  # noqa: S105 - the only token the fake Turnstile accepts
@@ -43,6 +48,72 @@ def _fake_turnstile(monkeypatch):
 
     monkeypatch.setattr("core.turnstile.requests.post", refuse)
     monkeypatch.setattr("core.turnstile.verify", lambda token, ip: token == TURNSTILE_PASS)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_stripe(monkeypatch):
+    """Tests must never reach Stripe; use the `fake_stripe` fixture."""
+
+    def refuse(*args, **kwargs):
+        raise RuntimeError("Stripe was called in a test without the fake_stripe fixture.")
+
+    monkeypatch.setattr(stripe, "StripeClient", refuse)
+
+
+@pytest.fixture
+def fake_stripe(monkeypatch):
+    """A mock StripeClient. Each checkout it creates gets its own ID: cs_1, cs_2, …"""
+    client = MagicMock(name="StripeClient")
+    sessions = client.v1.checkout.sessions
+    by_key = {}
+
+    def create(params, options):
+        key = options["idempotency_key"]
+        if key not in by_key:
+            number = len(by_key) + 1
+            by_key[key] = SimpleNamespace(
+                id=f"cs_{number}", url=f"https://checkout.stripe.com/cs_{number}", status="open"
+            )
+        return by_key[key]
+
+    sessions.create.side_effect = create
+    sessions.retrieve.side_effect = lambda id: next(s for s in by_key.values() if s.id == id)
+    client.created = by_key
+    monkeypatch.setattr(stripe, "StripeClient", lambda *args, **kwargs: client)
+    return client
+
+
+CUSTOMER = {
+    "name": "Pat Quinn",
+    "email": "pat@example.com",
+    "phone": "",
+    "address1": "1 Test St",
+    "address2": "",
+    "city": "Boston",
+    "state": "MA",
+    "zip_code": "02215",
+}
+
+
+@pytest.fixture
+def make_order(product):
+    """An unpaid catalog order for two tiny cats: 36.00 + 7.00 shipping + 2.25 MA tax."""
+
+    def _make(quantity=2, **customer) -> Order:
+        variant = product.variants.get()
+        item = NewItem(
+            name=product.name,
+            unit_price=variant.price,
+            shipping_class=product.shipping_class,
+            quantity=quantity,
+            options=variant.options,
+            variant=variant,
+        )
+        return create_order(
+            kind=Order.Kind.CATALOG, customer={**CUSTOMER, **customer}, items=[item]
+        )
+
+    return _make
 
 
 @pytest.fixture

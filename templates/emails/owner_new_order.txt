@@ -1,0 +1,6 @@
+{% load site_tags %}{% autoescape off %}Subject: New order {{ order.reference }}: {{ order.total|money }}
+
+{% include "emails/_summary.txt" %}
+{{ order.name }}, {{ order.city }}, {{ order.state }}
+
+{{ staff_url }}{% endautoescape %}

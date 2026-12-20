@@ -1,0 +1,4 @@
+{% load site_tags %}{% for item in items %}{{ item.quantity }} x {{ item.title }}: {{ item.line_total|money }}
+{% endfor %}Shipping: {% if order.shipping %}{{ order.shipping|money }}{% else %}free{% endif %}{% if order.tax %}
+{{ order.tax_label }}: {{ order.tax|money }}{% endif %}
+Total: {{ order.total|money }}
