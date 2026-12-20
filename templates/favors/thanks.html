@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Thank you · {{ brand_name }}{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1>Thank you!</h1>
+    <p>We have your request and will email you a quote.{% if support_email %} Forgot something? Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>.{% endif %}</p>
+    <p><a class="btn" href="{% url 'catalog:list' %}">Browse the shop</a></p>
+  </div>
+{% endblock %}

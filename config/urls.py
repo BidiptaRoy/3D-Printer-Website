@@ -10,6 +10,7 @@ urlpatterns = [
     path("payments/", include("payments.urls")),
     path("uploads/", include("uploads.urls")),
     path("", include("figurines.urls")),
+    path("", include("favors.urls")),
     path("", include("orders.urls")),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT / "public"),  # DEBUG only
     path("", include("core.urls")),  # last: it has the catch-all for editable pages
