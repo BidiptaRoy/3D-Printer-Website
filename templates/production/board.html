@@ -1,0 +1,73 @@
+{% extends "production/base.html" %}
+
+{% block content %}
+{% if attention %}
+  <section class="alert">
+    <h2>Needs a look</h2>
+    <ul>{% for order in attention %}<li><a href="{% url 'production:order' order.pk %}">{{ order.reference }}</a> ({{ order.name }}): {{ order.attention|linebreaksbr }}</li>{% endfor %}</ul>
+  </section>
+{% endif %}
+
+<h2>Custom figurines</h2>
+<div class="board">
+  {% for label, cards in custom_columns %}
+    <section class="board__column">
+      <h3>{{ label }} <span class="quiet">{{ cards|length }}</span></h3>
+      {% for card in cards %}
+        <article class="card">
+          <a href="{% url 'production:order' card.order.pk %}"><strong>{{ card.order.reference }}</strong> {{ card.order.name }}</a>
+          <div>{{ card.size }} cm{% if card.base %}, engraved base{% endif %}</div>
+          {% if card.revision_count %}<div>Changes asked: {{ card.revision_count }}</div>{% endif %}
+          {% if card.status == "approved" %}<div>{% if card.balance_paid %}Paid in full{% else %}Waiting for the balance{% endif %}</div>{% endif %}
+          {% if card.ai_status == "ready" or card.ai_status == "failed" %}<div>3D model: {{ card.get_ai_status_display }}</div>{% endif %}
+          <div class="quiet">{{ card.created_at|date:"M j" }}</div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+
+<h2>Print jobs</h2>
+<p class="quiet">Press Start on the printer yourself, after checking the plate is clear. Then mark the job Printing here: that also emails the customer.</p>
+<div class="board">
+  {% for label, cards in job_columns %}
+    <section class="board__column">
+      <h3>{{ label }} <span class="quiet">{{ cards|length }}</span></h3>
+      {% for card in cards %}
+        <article class="card">
+          <a href="{% url 'production:job' card.pk %}"><strong>#{{ card.pk }}</strong> {{ card.order_item }}</a>
+          <div><a href="{% url 'production:order' card.order.pk %}">{{ card.order.reference }}</a>{% if card.printer_name %}, {{ card.printer_name }}{% endif %}</div>
+          {% if not card.stl_file %}<div class="missing">No print file yet</div>{% endif %}
+          {% if card.status != "done" and card.status != "failed" %}
+            <form method="post" action="{% url 'production:move_job' card.pk %}">
+              {% csrf_token %}
+              {% if card.status == "printing" %}
+                <button class="button" name="status" value="done">Done</button>
+                <button class="button" name="status" value="failed">Failed</button>
+              {% else %}
+                <button class="button" name="status" value="printing">I pressed Start</button>
+              {% endif %}
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+
+<h2>Shop orders</h2>
+<div class="board">
+  {% for label, cards in order_columns %}
+    <section class="board__column">
+      <h3>{{ label }} <span class="quiet">{{ cards|length }}</span></h3>
+      {% for card in cards %}
+        <article class="card">
+          <a href="{% url 'production:order' card.pk %}"><strong>{{ card.reference }}</strong> {{ card.name }}</a>
+          {% for item in card.items.all %}<div>{{ item }}</div>{% endfor %}
+          <div class="quiet">{{ card.created_at|date:"M j" }}</div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

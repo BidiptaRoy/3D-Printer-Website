@@ -5,6 +5,7 @@ from django.urls import include, path
 
 urlpatterns = [
     # Staff path comes from DJANGO_ADMIN_URL, never the default /admin/.
+    path(f"{settings.ADMIN_URL}production/", include("production.urls")),
     path(settings.ADMIN_URL, admin.site.urls),
     path("shop/", include("catalog.urls")),
     path("payments/", include("payments.urls")),

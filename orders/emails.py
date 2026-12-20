@@ -21,5 +21,5 @@ def email_customer(order: Order, template: str, **extra) -> None:
 
 
 def email_owner(order: Order, template: str, **extra) -> None:
-    staff_url = settings.SITE_URL + reverse("admin:orders_order_change", args=[order.pk])
+    staff_url = settings.SITE_URL + reverse("production:order", args=[order.pk])
     notify_owner(template, _context(order) | {"staff_url": staff_url} | extra)

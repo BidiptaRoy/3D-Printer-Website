@@ -1,0 +1,22 @@
+{% extends "production/base.html" %}
+
+{% block content %}
+{% if over_quota %}<p class="alert">The email provider's sending limit was reached. The daily one resets at midnight UTC; resend these after that.</p>{% endif %}
+{% if emails %}
+  <table>
+    <thead><tr><th>When</th><th>To</th><th>Subject</th><th>What went wrong</th><th>Tries</th><th></th></tr></thead>
+    {% for email in emails %}
+      <tr>
+        <td>{{ email.created_at|date:"M j, H:i" }}</td>
+        <td>{{ email.to }}</td>
+        <td>{{ email.subject|default:email.template }}</td>
+        <td>{{ email.error|default:"Cut off while sending" }}</td>
+        <td>{{ email.attempts }}</td>
+        <td>{% if email.can_resend %}<form method="post" action="{% url 'production:resend_email' email.pk %}">{% csrf_token %}<button class="button">Resend</button></form>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>Every email went out.</p>
+{% endif %}
+{% endblock %}

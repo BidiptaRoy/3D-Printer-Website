@@ -1,0 +1,22 @@
+/* The staff dashboard, on top of the admin's styles and its light and dark colors. */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 1fr); gap: 0.75rem; overflow-x: auto; margin-bottom: 2rem; }
+.board__column { background: var(--darkened-bg); border-radius: 6px; padding: 0.5rem; min-height: 5rem; }
+.board__column h3 { margin: 0.25rem 0 0.5rem; }
+.card { background: var(--body-bg); border: 1px solid var(--hairline-color); border-radius: 6px; padding: 0.6rem; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.card form { margin-top: 0.5rem; }
+.quiet { color: var(--body-quiet-color); font-weight: normal; }
+.missing { color: var(--error-fg); }
+.alert { border-left: 4px solid var(--error-fg); background: var(--darkened-bg); padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start; }
+.panel { border: 1px solid var(--hairline-color); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; min-width: 0; }
+.panel h2 { margin-top: 0; }
+.panel table { width: 100%; }
+.panel .field { margin-bottom: 1rem; }
+.panel .field label { display: block; }
+.panel input[type=text], .panel textarea { width: 100%; box-sizing: border-box; }
+.panel address { font-style: normal; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+form .button { padding: 0.5rem 0.9rem; }
+.photos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.photos img { width: 7rem; height: 7rem; object-fit: cover; border-radius: 4px; }
+.viewer { display: block; width: 100%; height: 20rem; background: var(--darkened-bg); }
