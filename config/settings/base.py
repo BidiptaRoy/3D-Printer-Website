@@ -40,11 +40,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.forms",  # for FORM_RENDERER
     "axes",
     "anymail",
     "csp",
     "core",
     "notifications",
+    "uploads",
 ]
 
 MIDDLEWARE = [
@@ -84,6 +86,9 @@ TEMPLATES = [
         },
     },
 ]
+
+# Form widgets can use this project's templates (templates/uploads/widget.html).
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 WSGI_APPLICATION = "config.wsgi.application"
 
@@ -136,6 +141,23 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# --- Files. Development and tests keep them in ./media; production.py moves both stores to R2.
+# "default" is public (product photos and 3D previews), "private" is everything from customers.
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+LOCAL_UPLOADS = False  # dev.py turns on the pages that stand in for R2
+STORAGES = {
+    "default": {
+        "BACKEND": "uploads.storage.LocalStorage",
+        "OPTIONS": {"alias": "default", "location": MEDIA_ROOT / "public"},
+    },
+    "private": {
+        "BACKEND": "uploads.storage.LocalStorage",
+        "OPTIONS": {"alias": "private", "location": MEDIA_ROOT / "private"},
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 # Public origin, e.g. https://example.com. Used where there's no request to build absolute links
 # from: Stripe's return URLs and links in emails. Until the domain is connected it's Render's

@@ -1,0 +1,5 @@
+/* Loaded by the upload field, on the store and in the admin. */
+.upload__list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.upload__list li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; padding: 0.25rem 0; }
+.upload__list progress { width: 8rem; }
+.upload__error { color: #a3261f; }

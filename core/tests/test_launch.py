@@ -86,6 +86,12 @@ PRODUCTION_ENV = {
     "DJANGO_SECRET_KEY": "test-only-not-a-real-secret-0123456789abcdefghijklmnopqrstuvwxyz",
     "DJANGO_ADMIN_URL": "studio/",
     "DATABASE_URL": "postgres://u:p@ep-x-pooler.us-east-1.aws.neon.tech/db?sslmode=require",
+    "R2_ENDPOINT_URL": "https://accountid.r2.cloudflarestorage.com",
+    "R2_ACCESS_KEY_ID": "test-key-id",
+    "R2_SECRET_ACCESS_KEY": "test-secret",
+    "R2_PUBLIC_BUCKET": "test-public",
+    "R2_PRIVATE_BUCKET": "test-private",
+    "R2_PUBLIC_DOMAIN": "media.example.com",
     "RENDER_EXTERNAL_HOSTNAME": RENDER_HOST,
     "RENDER_EXTERNAL_URL": f"https://{RENDER_HOST}",
 }
@@ -94,7 +100,13 @@ PRINT_SETTINGS = """
 import json, django
 django.setup()
 from django.conf import settings
+from django.core.files.storage import storages
 print(json.dumps({
+    "public_url": storages["default"].url("products/a.jpg"),
+    "private_url": storages["private"].url("customer-photos/b.jpg"),
+    "upload_url": storages["private"].presign_upload("incoming/c.jpg", "image/jpeg", 5).url,
+    "policy": settings.CONTENT_SECURITY_POLICY["DIRECTIVES"],
+    "local_uploads": settings.LOCAL_UPLOADS,
     "site_url": settings.SITE_URL,
     "hosts": settings.ALLOWED_HOSTS,
     "origins": settings.CSRF_TRUSTED_ORIGINS,
@@ -141,6 +153,41 @@ def test_production_refuses_to_start_with_a_blank_secret_key(tmp_path):
 
     assert result.returncode != 0
     assert "DJANGO_SECRET_KEY" in result.stderr
+
+
+def test_production_keeps_files_on_r2_with_customer_files_private(tmp_path):
+    result = run_production_settings(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    values = json.loads(result.stdout)
+    r2 = "https://accountid.r2.cloudflarestorage.com"
+    assert values["public_url"] == "https://media.example.com/products/a.jpg"
+    assert values["private_url"].startswith(f"{r2}/test-private/customer-photos/b.jpg?")
+    assert "X-Amz-Signature=" in values["private_url"]
+    assert "X-Amz-Expires=300" in values["private_url"]
+    assert values["upload_url"].startswith(f"{r2}/test-private/incoming/c.jpg?")
+    assert {r2, "https://media.example.com"} <= set(values["policy"]["connect-src"])
+    assert {r2, "https://media.example.com"} <= set(values["policy"]["img-src"])
+    assert values["local_uploads"] is False
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "message"),
+    [
+        (
+            "R2_ENDPOINT_URL",
+            "https://accountid.r2.cloudflarestorage.com/bucket",
+            "without the bucket name",
+        ),
+        ("R2_PUBLIC_DOMAIN", "https://media.example.com", "bare host name"),
+        ("R2_PRIVATE_BUCKET", "", "R2_PRIVATE_BUCKET"),
+    ],
+)
+def test_wrong_r2_settings_are_refused_with_a_reason(tmp_path, name, value, message):
+    result = run_production_settings(tmp_path, **{name: value})
+
+    assert result.returncode != 0
+    assert message in result.stderr
 
 
 # ---------- render.yaml ----------

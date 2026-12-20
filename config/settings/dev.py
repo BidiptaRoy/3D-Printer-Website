@@ -30,6 +30,7 @@ from .base import *  # noqa: E402, F403
 DEBUG = True
 # WhiteNoise rescans on each request, so dev and tests need no collectstatic (dev only).
 WHITENOISE_AUTOREFRESH = True
+LOCAL_UPLOADS = True
 
 # Emails print to the runserver console, unless EMAIL_PROVIDER is set in .env to try a real one.
 if not EMAIL_PROVIDER:  # noqa: F405
