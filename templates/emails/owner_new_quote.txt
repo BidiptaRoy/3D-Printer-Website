@@ -1,0 +1,11 @@
+{% autoescape off %}Subject: Quote request: {{ quote.quantity }} {{ quote.get_item_type_display|lower }} for {{ quote.event_date|date:"M j, Y" }}
+
+{{ quote.name }}, {{ quote.email }}{% if quote.phone %}, {{ quote.phone }}{% endif %}
+Event: {{ quote.event_date|date:"l, F j, Y" }}
+{{ quote.quantity }} × {{ quote.get_item_type_display }}
+{% if quote.names %}Names attached: {{ quote.names|length }}
+{% endif %}{% if quote.details %}
+{{ quote.details }}
+{% endif %}
+Answer them at {{ quote.email }}. The request, with any names:
+{{ staff_url }}{% endautoescape %}
