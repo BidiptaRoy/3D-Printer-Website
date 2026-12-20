@@ -1,5 +1,44 @@
 # 3D Printer Website
 
-A Django store for 3D-printed custom figurines and personalized goods.
+A Django store for 3D-printed custom figurines and personalized goods: a catalog with Stripe
+Checkout, custom figurine orders with a deposit and a 3D preview to approve, quotes for event
+favors, and a staff dashboard for production.
 
-Work in progress: the plan is in `docs/LAUNCH_GUIDE.md`.
+The plan, every environment variable, the account setup and the launch checklist are in
+[docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md).
+
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/). No accounts or `.env` file are needed.
+
+```
+uv sync
+uv run python manage.py migrate
+uv run python manage.py createsuperuser
+uv run python manage.py runserver
+```
+
+The store is at <http://127.0.0.1:8000/> and the staff pages at <http://127.0.0.1:8000/staff-dev/>.
+
+## Before every pull request
+
+```
+uv run ruff format . && uv run ruff check .
+uv run python manage.py makemigrations --check --dry-run
+uv run pytest -n 4
+```
+
+Tests use SQLite locally and Postgres in CI. They never call Stripe, Cloudflare, Resend or R2.
+
+## Ground rules
+
+- Secrets come from environment variables. A new one goes in `.env.example`, `render.yaml` and the launch guide
+  (a test checks).
+- The server computes every price. Nothing sent by the browser is trusted.
+- Only a verified Stripe webhook marks something paid.
+- Every public form that saves something has Turnstile, a honeypot and a rate limit.
+- No inline scripts or styles: the Content-Security-Policy blocks them.
+
+## Change the brand
+
+Set `BRAND_NAME`. For the look, edit the variables at the top of `static/css/main.css`.

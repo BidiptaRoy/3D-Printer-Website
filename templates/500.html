@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+{# Standalone on purpose: Django renders 500.html with no request context, and the DB may be down. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something went wrong</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <main id="main" class="container site-main">
+    <section>
+      <h1>Something went wrong</h1>
+      <p>Sorry, we hit an error on our end. Please try again in a few minutes.</p>
+      <p><a class="btn" href="/">Back to home</a></p>
+    </section>
+  </main>
+</body>
+</html>

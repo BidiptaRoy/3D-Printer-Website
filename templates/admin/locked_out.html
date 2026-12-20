@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+
+{% comment %}
+Shown by django-axes after too many failed admin logins. Rendered outside the admin site,
+so there's no site context: the header is a plain "Admin".
+{% endcomment %}
+
+{% block title %}Too many attempts{% endblock %}
+{% block branding %}<div id="site-name">Admin</div>{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Too many attempts</h1>
+  <p>Logins for this account from your connection are paused for an hour after
+    {{ failure_limit }} failed tries. Please wait and try again.</p>
+  <p>Locked out of your own account? Whoever runs the server can unlock it with
+    <code>manage.py axes_reset_username &lt;username&gt;</code>.</p>
+</div>
+{% endblock %}
