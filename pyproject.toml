@@ -15,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "requests>=2.34.2",
     "sentry-sdk[django]>=3.1.0",
+    "stripe>=17.0.0",
     "whitenoise>=6.12.0",
 ]
 

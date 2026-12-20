@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     "notifications",
     "uploads",
     "catalog",
+    "orders",
+    "payments",
 ]
 
 MIDDLEWARE = [
@@ -83,6 +85,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "orders.context_processors.cart",
             ],
         },
     },
@@ -207,12 +210,22 @@ CONTENT_SECURITY_POLICY = {
         "img-src": ["'self'", "data:"],
         "font-src": ["'self'"],
         "connect-src": ["'self'", *_ANALYTICS_REPORT],
-        "form-action": ["'self'"],
+        # The pay button's form redirects to Stripe; browsers apply form-action to that too.
+        "form-action": ["'self'", "https://checkout.stripe.com"],
         "frame-ancestors": ["'none'"],
         "base-uri": ["'self'"],
         "object-src": ["'none'"],
     }
 }
+
+# --- Shipping and tax: which implementation the store uses (orders/shipping/, orders/tax.py).
+SHIPPING_PROVIDER = "flat_rate"
+TAX_CALCULATOR = "state_rates"
+
+# --- Payments: Stripe Checkout. Test keys in development; live keys only in production. ---
+PAYMENT_PROVIDER = "stripe"
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 
 # --- Spam check on public forms: Cloudflare Turnstile. Dev and tests default to Cloudflare's
 # published test keys, which always pass; production must set real ones (deploy check).

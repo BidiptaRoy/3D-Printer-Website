@@ -1,15 +1,17 @@
 name: CI
 
+# Every pushed branch, so a branch is tested before its pull request exists. A pull request from a
+# fork has no pushed branch here, so it's tested by its own event.
 on:
-  pull_request:
   push:
-    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -47,6 +49,8 @@ jobs:
           TRUSTED_PROXY_COUNT: "2"
           TURNSTILE_SITE_KEY: ci-dummy-site-key
           TURNSTILE_SECRET_KEY: ci-dummy-secret
+          STRIPE_SECRET_KEY: sk_test_ci_dummy
+          STRIPE_WEBHOOK_SECRET: whsec_ci_dummy
           EMAIL_PROVIDER: resend
           EMAIL_API_KEY: ci-dummy
           OWNER_EMAIL: owner@example.com

@@ -1,0 +1,5 @@
+{% autoescape off %}Subject: Check order {{ order.reference }}
+
+{{ problem }}
+
+{{ staff_url }}{% endautoescape %}

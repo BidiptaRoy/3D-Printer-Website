@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}Checkout · {{ brand_name }}{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1>Checkout</h1>
+    <ul class="lines">
+      {% for line in lines %}
+        <li class="lines__item">
+          <span>{{ line.quantity }} × {{ line.variant }}{% for add_on in line.add_ons %} + {{ add_on.name }}{% endfor %}</span>
+          <span class="num">{{ line.total|money }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p>Subtotal <strong>{{ subtotal|money }}</strong></p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "core/_form_errors.html" %}
+      {% include "core/_honeypot.html" %}
+      {% include "orders/_customer_fields.html" %}
+      {% include "core/_turnstile.html" %}
+      <p class="muted">You'll see shipping, tax and the total on the next page, before you pay with Stripe.</p>
+      <button class="btn">Continue to payment</button>
+    </form>
+  </div>
+{% endblock %}

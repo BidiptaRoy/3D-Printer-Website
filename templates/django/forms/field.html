@@ -1,0 +1,8 @@
+{# How every form on the store renders a field: {{ form.name.as_field_group }} #}
+<div class="field">
+  {% if field.use_fieldset %}<fieldset{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}><legend>{{ field.label }}</legend>{% elif field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
+  {{ field }}
+  {% if field.help_text %}<p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</p>{% endif %}
+  {{ field.errors }}
+  {% if field.use_fieldset %}</fieldset>{% endif %}
+</div>

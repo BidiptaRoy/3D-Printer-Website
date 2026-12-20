@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -9,6 +12,36 @@ class StoreSettings(models.Model):
     hero_text = models.TextField(
         default="Send us a photo and we'll turn it into a figurine you can hold. "
         "You approve the 3D model before we print it.",
+    )
+
+    shipping_small = models.DecimalField(
+        "shipping, small items",
+        max_digits=6,
+        decimal_places=2,
+        default=Decimal("5.00"),
+        validators=[MinValueValidator(0)],
+        help_text="Flat US rate for an order with no figurine in it.",
+    )
+    shipping_figurine = models.DecimalField(
+        "shipping, figurines",
+        max_digits=6,
+        decimal_places=2,
+        default=Decimal("7.00"),
+        validators=[MinValueValidator(0)],
+        help_text="Flat US rate for an order with a figurine in it.",
+    )
+    free_shipping_from = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal("75.00"),
+        null=True,
+        blank=True,
+        help_text="Shipping is free when the items come to this much. Blank: never free.",
+    )
+    tax_enabled = models.BooleanField(
+        "charge sales tax",
+        default=True,
+        help_text="The rates are under State tax rates. Off: no order is charged tax.",
     )
 
     class Meta:

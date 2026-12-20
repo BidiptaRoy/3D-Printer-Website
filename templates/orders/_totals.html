@@ -1,0 +1,9 @@
+{% load site_tags %}
+<table class="totals">
+  {% for item in order.items.all %}
+    <tr><td>{{ item.quantity }} × {{ item.title }}</td><td class="num">{{ item.line_total|money }}</td></tr>
+  {% endfor %}
+  <tr><td>Shipping</td><td class="num">{% if order.shipping %}{{ order.shipping|money }}{% else %}Free{% endif %}</td></tr>
+  {% if order.tax %}<tr><td>{{ order.tax_label }}</td><td class="num">{{ order.tax|money }}</td></tr>{% endif %}
+  <tr><th scope="row">Total</th><td class="num"><strong>{{ order.total|money }}</strong></td></tr>
+</table>
