@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "core",
     "notifications",
     "uploads",
+    "catalog",
 ]
 
 MIDDLEWARE = [
@@ -229,4 +230,5 @@ LOGGING = {
         "console": {"class": "logging.StreamHandler", "formatter": "standard"},
     },
     "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {"axes": {"level": "WARNING"}},
 }

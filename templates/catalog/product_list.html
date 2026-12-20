@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Shop · {{ brand_name }}{% endblock %}
+
+{% block content %}
+  <h1>Shop</h1>
+  {% if products %}
+    <ul class="grid product-grid">
+      {% for product in products %}{% include "catalog/_card.html" %}{% endfor %}
+    </ul>
+  {% else %}
+    <p>Nothing in the shop yet. Check back soon.</p>
+  {% endif %}
+{% endblock %}

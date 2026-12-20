@@ -12,16 +12,27 @@ from botocore.exceptions import ClientError
 from django.core import signing
 from django.core.files.storage import FileSystemStorage, storages
 from django.urls import reverse
+from django.utils.functional import LazyObject
 from storages.backends.s3 import S3Storage
 
 UPLOAD_SECONDS = 15 * 60  # how long a browser has to start its upload
 LOCAL_SALT = "uploads.local"
 
 
+class PrivateFiles(LazyObject):
+    """STORAGES["private"], looked up on first use like Django's own `default_storage`."""
+
+    def _setup(self):
+        self._wrapped = storages["private"]
+
+
+private_files = PrivateFiles()
+
+
 def private_storage():
     """Customer photos and model files. Give it to a FileField uncalled, `storage=private_storage`,
     so migrations don't depend on the environment."""
-    return storages["private"]
+    return private_files
 
 
 @dataclass(frozen=True)

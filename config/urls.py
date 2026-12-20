@@ -6,6 +6,7 @@ from django.urls import include, path
 urlpatterns = [
     # Staff path comes from DJANGO_ADMIN_URL, never the default /admin/.
     path(settings.ADMIN_URL, admin.site.urls),
+    path("shop/", include("catalog.urls")),
     path("uploads/", include("uploads.urls")),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT / "public"),  # DEBUG only
     path("", include("core.urls")),  # last: it has the catch-all for editable pages

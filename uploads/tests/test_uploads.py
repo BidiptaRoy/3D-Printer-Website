@@ -300,7 +300,8 @@ def test_the_widget_keeps_finished_uploads_when_the_form_comes_back():
 
     assert 'name="photos" value="token-1"' in html
     assert 'data-max-bytes="10485760"' in html
-    assert 'type="file"' in html and 'name="photos" type="file"' not in html
+    # The admin renumbers the names of a row it adds; upload.js takes the field's name from here.
+    assert '<input type="file" name="photos"' in html
 
 
 # ---------- The local stand-in for R2 ----------

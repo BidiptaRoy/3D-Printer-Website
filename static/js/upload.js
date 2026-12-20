@@ -46,7 +46,7 @@
   }
 
   async function upload(box, file) {
-    const { kind, name, presignUrl, maxBytes, extensions } = box.dataset;
+    const { kind, presignUrl, maxBytes, extensions } = box.dataset;
     const form = box.closest("form");
     const item = addItem(box, file.name);
     const progress = document.createElement("progress");
@@ -71,7 +71,7 @@
       await put(answer.url, answer.headers, file, (done) => { progress.value = done; });
       const token = document.createElement("input");
       token.type = "hidden";
-      token.name = name;
+      token.name = box.querySelector("[type=file]").name;
       token.value = answer.token;
       item.append(token);
     } catch (error) {
