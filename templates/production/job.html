@@ -1,0 +1,47 @@
+{% extends "production/base.html" %}
+
+{% block extrahead %}{{ block.super }}{{ file_form.media }}{% endblock %}
+
+{% block content %}
+<div class="panels">
+  <section class="panel">
+    <h2>{{ job.get_status_display }}</h2>
+    <p>{{ job.order_item }}, order <a href="{% url 'production:order' job.order.pk %}">{{ job.order.reference }}</a></p>
+    <form method="post" action="{% url 'production:move_job' job.pk %}" class="buttons">
+      {% csrf_token %}
+      {% for value, label in moves %}<button class="button" name="status" value="{{ value }}">{% if value == "queued" %}Put back in the queue{% else %}Mark as {{ label }}{% endif %}</button>{% endfor %}
+    </form>
+    <p class="quiet">Mark it Printing only after you've checked the plate and pressed Start on the printer.</p>
+    <table>
+      <tr><td>Queued</td><td>{{ job.created_at|date:"M j, H:i" }}</td></tr>
+      {% if job.sliced_at %}<tr><td>Sliced</td><td>{{ job.sliced_at|date:"M j, H:i" }}</td></tr>{% endif %}
+      {% if job.uploaded_at %}<tr><td>On the printer</td><td>{{ job.uploaded_at|date:"M j, H:i" }}</td></tr>{% endif %}
+      {% if job.started_at %}<tr><td>Started</td><td>{{ job.started_at|date:"M j, H:i" }}</td></tr>{% endif %}
+      {% if job.finished_at %}<tr><td>Finished</td><td>{{ job.finished_at|date:"M j, H:i" }}</td></tr>{% endif %}
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Files</h2>
+    {% if job.stl_file %}<p><a href="{% url 'production:job_file' job.pk 'print' %}">Download the print file</a></p>{% else %}<p class="missing">No print file yet</p>{% endif %}
+    {% if job.gcode_file %}<p><a href="{% url 'production:job_file' job.pk 'sliced' %}">Download the sliced file</a></p>{% endif %}
+    {% if job.status != "printing" %}
+      <form method="post" action="{% url 'production:print_file' job.pk %}">
+        {% csrf_token %}
+        {{ file_form.stl_file.as_field_group }}
+        <button class="button">Save the file and queue the job</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Notes</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.printer_name.as_field_group }}
+      {{ form.notes.as_field_group }}
+      <button class="button">Save</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

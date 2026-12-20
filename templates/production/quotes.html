@@ -1,0 +1,17 @@
+{% extends "production/base.html" %}
+
+{% block content %}
+{% for quote in quotes %}
+  <section class="panel">
+    <h2>{{ quote }} <span class="quiet">{{ quote.get_status_display }}</span></h2>
+    <p>Event on {{ quote.event_date|date:"M j, Y" }}. Asked {{ quote.created_at|date:"M j" }}.
+      <a href="mailto:{{ quote.email }}">{{ quote.email }}</a>{% if quote.phone %}, {{ quote.phone }}{% endif %}</p>
+    {% if quote.details %}<p>{{ quote.details|linebreaksbr }}</p>{% endif %}
+    {% if quote.names %}<details><summary>{{ quote.names|length }} names</summary><p>{{ quote.names|join:", " }}</p></details>{% endif %}
+    {% if quote.staff_notes %}<p>Our notes: {{ quote.staff_notes|linebreaksbr }}</p>{% endif %}
+    <p><a href="{% url 'admin:favors_quoterequest_change' quote.pk %}">Change the status or add notes</a></p>
+  </section>
+{% empty %}
+  <p>No open quote requests. <a href="{% url 'admin:favors_quoterequest_changelist' %}">See closed ones</a>.</p>
+{% endfor %}
+{% endblock %}

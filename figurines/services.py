@@ -19,6 +19,7 @@ from orders.models import Order, PaymentKind
 from orders.services import InvalidTransition, NewItem, apply_status, create_order
 
 from .models import CustomRequest, CustomRequestPhoto, FigurineSize
+from .signals import ready_to_print
 
 Status = CustomRequest.Status
 
@@ -164,11 +165,19 @@ def approve_preview(order: Order, *, seen: str) -> CustomRequest:
         raise NotAllowed("We've just updated the preview. Please look at the new one first.")
     custom_request.status = Status.APPROVED
     custom_request.approved_at = timezone.now()
-    if custom_request.order.amount_for(PaymentKind.BALANCE) <= 0:  # the deposit was everything
-        custom_request.balance_paid = True
-    custom_request.save()
+    if custom_request.order.amount_for(PaymentKind.BALANCE) > 0:
+        custom_request.save()
+    else:  # the deposit was everything
+        mark_balance_paid(custom_request)
     email_customer(custom_request.order, "preview_approved", balance_due=custom_request.balance_due)
     return custom_request
+
+
+def mark_balance_paid(custom_request: CustomRequest) -> None:
+    """The caller has the order and the request locked."""
+    custom_request.balance_paid = True
+    custom_request.save()
+    ready_to_print.send(sender=CustomRequest, custom_request=custom_request)
 
 
 @transaction.atomic

@@ -14,8 +14,7 @@ from figurines.services import approve_preview
 from orders.models import Order, PaymentKind
 from payments.models import Payment
 from payments.tests.helpers import pay_checkout
-from uploads.kinds import KINDS
-from uploads.services import start_upload
+from uploads.tests.helpers import send_file
 
 pytestmark = pytest.mark.django_db
 
@@ -24,18 +23,11 @@ JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 300
 Status = CustomRequest.Status
 
 
-def uploaded_photo(client, name="me.jpg") -> str:
-    """Send a photo the way the browser does, and return the token the form posts."""
-    upload, token = start_upload(KINDS["photo"], name, len(JPEG))
-    assert client.put(upload.url, JPEG, content_type="image/jpeg").status_code == 200
-    return token
-
-
 def order_form(client, photo_count=1, **changes) -> dict:
     return {
         **CUSTOMER,
         TOKEN_FIELD: TURNSTILE_PASS,
-        "photos": [uploaded_photo(client) for _ in range(photo_count)],
+        "photos": [send_file(client, "photo", "me.jpg", JPEG) for _ in range(photo_count)],
         "size": FigurineSize.objects.get(height_cm=8).pk,
         "with_base": "on",
         "engraving_text": "Biscuit, 2026",

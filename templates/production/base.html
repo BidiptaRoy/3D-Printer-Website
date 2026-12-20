@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/production.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs" role="navigation" aria-label="Production">
+  <a href="{% url 'production:board' %}">Board</a> ·
+  <a href="{% url 'production:quotes' %}">Quotes{% if new_quotes %} ({{ new_quotes }} new){% endif %}</a> ·
+  <a href="{% url 'production:emails' %}">Emails{% if unsent_emails %} ({{ unsent_emails }} didn't go out){% endif %}</a> ·
+  <a href="{% url 'admin:index' %}">Products, prices and settings</a>
+</div>
+{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}

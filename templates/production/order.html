@@ -1,0 +1,104 @@
+{% extends "production/base.html" %}
+{% load site_tags static %}
+
+{% block extrahead %}
+  {{ block.super }}{{ files_form.media }}
+  {% if custom.preview_glb %}<script type="module" src="{% static 'vendor/model-viewer/model-viewer.min.js' %}"></script>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if order.attention %}
+  <section class="alert">
+    <h2>Needs a look</h2>
+    <p>{{ order.attention|linebreaksbr }}</p>
+    <form method="post" action="{% url 'production:clear_attention' order.pk %}">
+      {% csrf_token %}<input type="hidden" name="attention" value="{{ order.attention }}">
+      <button class="button">I've sorted this out</button>
+    </form>
+  </section>
+{% endif %}
+
+<div class="panels">
+  <section class="panel">
+    <h2>{% if custom %}{{ custom.get_status_display }}{% else %}{{ order.get_status_display }}{% endif %}</h2>
+    {% if custom.status == "approved" and not custom.balance_paid %}<p>Waiting for the customer to pay the balance.</p>{% endif %}
+    {% if moves %}
+      <form method="post" action="{% url 'production:move_order' order.pk %}" class="buttons">
+        {% csrf_token %}
+        {% for value, label in moves %}
+          <button class="button" name="status" value="{{ value }}">Move to {{ label }}{% if value == "preview_ready" or value == "printing" %} and email the customer{% endif %}</button>
+        {% endfor %}
+      </form>
+    {% endif %}
+    {% if can_ship %}
+      <form method="post" action="{% url 'production:move_order' order.pk %}">
+        {% csrf_token %}<input type="hidden" name="status" value="shipped">
+        <p><label>Carrier {{ move_form.carrier }}</label> <label>Tracking number {{ move_form.tracking_number }}</label></p>
+        <button class="button">{% if order.tracking_number %}Correct the tracking number{% else %}Mark as shipped{% endif %} and email the customer</button>
+      </form>
+    {% endif %}
+    {% if order.tracking_url %}<p>{{ order.get_carrier_display }}: <a href="{{ order.tracking_url }}" rel="noopener noreferrer">{{ order.tracking_number }}</a></p>{% endif %}
+    {% if can_cancel %}
+      <details>
+        <summary>Cancel this order</summary>
+        <form method="post" action="{% url 'production:move_order' order.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="cancelled">
+          <p>This can't be undone, and it doesn't refund or email the customer. Refund them in Stripe, and write to them yourself.</p>
+          <button class="button">Cancel the order</button>
+        </form>
+      </details>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Customer</h2>
+    <p><a href="mailto:{{ order.email }}">{{ order.email }}</a>{% if order.phone %}<br>{{ order.phone }}{% endif %}</p>
+    <address>{{ order.name }}<br>{{ order.address1 }}<br>{% if order.address2 %}{{ order.address2 }}<br>{% endif %}{{ order.city }}, {{ order.state }} {{ order.zip_code }}</address>
+    <p><a href="{% url 'admin:orders_order_change' order.pk %}">Correct the address</a> · <a href="{{ order.get_absolute_url }}">The customer's page</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>Payment</h2>
+    <table>
+      {% for item in items %}<tr><td>{{ item }}</td><td>{{ item.line_total|money }}</td></tr>{% endfor %}
+      <tr><td>Shipping</td><td>{{ order.shipping|money }}</td></tr>
+      <tr><td>{{ order.tax_label|default:"Tax" }}</td><td>{{ order.tax|money }}</td></tr>
+      <tr><th>Total</th><th>{{ order.total|money }}</th></tr>
+      {% for payment in payments %}<tr><td>{{ payment.get_kind_display }}, {{ payment.updated_at|date:"M j" }}: {{ payment.get_status_display|lower }}{% if payment.refunded %} ({{ payment.refunded|money }} refunded){% endif %}</td><td>{{ payment.amount|money }}</td></tr>{% endfor %}
+    </table>
+  </section>
+
+  {% if custom %}
+    <section class="panel">
+      <h2>What to make</h2>
+      <p>{{ custom.size }} cm{% if custom.base %}, on a wooden base engraved “{{ custom.engraving_text }}”{% else %}, no base{% endif %}</p>
+      {% if custom.notes %}<p>{{ custom.notes|linebreaksbr }}</p>{% endif %}
+      <p class="photos">{% for photo in custom.photos.all %}<a href="{{ photo.image.url }}"><img src="{{ photo.image.url }}" alt="Customer photo {{ forloop.counter }}" loading="lazy"></a>{% endfor %}</p>
+      {% if custom.revision_notes %}<h3>Changes asked for</h3><p>{{ custom.revision_notes|linebreaksbr }}</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>3D files</h2>
+      {% if custom.ai_task_id %}<p>{{ custom.ai_provider }}: {{ custom.get_ai_status_display }}</p>{% endif %}
+      {% if custom.preview_glb %}
+        {% include "core/_model_viewer.html" with src=custom.preview_glb.url alt="The preview" %}
+        <p><a href="{% url 'production:figurine_file' order.pk 'preview' %}">Download the preview</a></p>
+      {% endif %}
+      {% if custom.model_file %}<p><a href="{% url 'production:figurine_file' order.pk 'print' %}">Download the print file</a></p>{% endif %}
+      <form method="post" action="{% url 'production:figurine_files' order.pk %}">
+        {% csrf_token %}
+        {{ files_form.preview_glb.as_field_group }}
+        {{ files_form.model_file.as_field_group }}
+        <button class="button">Save files</button>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if jobs %}
+    <section class="panel">
+      <h2>Print jobs</h2>
+      <ul>{% for job in jobs %}<li><a href="{% url 'production:job' job.pk %}">{{ job }}</a>: {{ job.get_status_display }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
