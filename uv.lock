@@ -406,7 +406,7 @@ requires-dist = [
     { name = "gunicorn", specifier = ">=27.0.1" },
     { name = "markdown", specifier = ">=3.11.3" },
     { name = "nh3", specifier = ">=0.3.7" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "qrcode", specifier = ">=8.2" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "sentry-sdk", extras = ["django"], specifier = ">=3.1.0" },
