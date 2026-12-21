@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Your account needs a second step at login: a code from an authenticator app on your phone
+    (Google Authenticator, 1Password, Authy, or similar).</p>
+  <ol>
+    <li>In the app, add an account and scan this code.</li>
+    <li>Type the 6-digit code the app shows, then press Confirm.</li>
+  </ol>
+
+  <p><img src="{{ qr_code }}" alt="QR code for your authenticator app" width="240" height="240"></p>
+  <p>Can't scan it? Enter this key in the app instead: <code>{{ secret }}</code></p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row">
+      <input type="submit" value="Confirm">
+    </div>
+  </form>
+</div>
+{% endblock %}

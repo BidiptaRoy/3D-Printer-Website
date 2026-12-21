@@ -21,6 +21,9 @@ uv run python manage.py runserver
 
 The store is at <http://127.0.0.1:8000/> and the staff pages at <http://127.0.0.1:8000/staff-dev/>.
 
+Staff pages need a password and a code from an authenticator app, locally too. At the first login, leave the code blank: a
+setup page shows a QR code to scan and then 10 backup codes. Losing the phone is covered in section 5.2 of the launch guide.
+
 To try real Stripe test payments, put `STRIPE_SECRET_KEY` (an `sk_test_…` key) in `.env`, run
 `stripe listen --forward-to 127.0.0.1:8000/payments/webhooks/stripe/` with the
 [Stripe CLI](https://docs.stripe.com/stripe-cli), and put the `whsec_…` secret it prints in
@@ -40,6 +43,8 @@ Tests use SQLite locally and Postgres in CI. They never call Stripe, Cloudflare,
 
 - Secrets come from environment variables. A new one goes in `.env.example`, `render.yaml` and the launch guide
   (a test checks).
+- A view for staff goes through `admin.site.admin_view` (or checks `admin.site.has_permission(request)`). `user.is_staff` alone
+  is true for someone who only knows the password.
 - The server computes every price. Nothing sent by the browser is trusted.
 - Only a verified Stripe webhook marks something paid.
 - Every public form that saves something has Turnstile, a honeypot and a rate limit. The buttons on an order's page

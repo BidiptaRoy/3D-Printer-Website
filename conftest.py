@@ -8,6 +8,8 @@ from django.core.cache import cache
 from django.core.signals import setting_changed
 from django.dispatch import receiver
 from django.utils.functional import empty
+from django_otp import DEVICE_ID_SESSION_KEY
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from catalog.models import Product, ShippingClass
 from figurines.models import CustomRequest, FigurineSize
@@ -182,10 +184,21 @@ def make_custom(db):
     return _make
 
 
+def verify_otp(client, user) -> TOTPDevice:
+    """Mark the client's logged-in session as past the second step of the staff login."""
+    device = TOTPDevice.objects.create(user=user, name="Test app", confirmed=True)
+    session = client.session
+    session[DEVICE_ID_SESSION_KEY] = device.persistent_id
+    session.save()
+    return device
+
+
 @pytest.fixture
 def admin_client(client, admin_user):
-    """pytest-django's version calls login() without a request, which django-axes refuses."""
+    """Staff signed in with both steps. (pytest-django's own version calls login() without a
+    request, which django-axes refuses.)"""
     client.force_login(admin_user)
+    verify_otp(client, admin_user)
     return client
 
 

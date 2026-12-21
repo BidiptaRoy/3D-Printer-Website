@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Two-factor login is on. If you lose your phone, sign in with one of these backup codes
+    instead of an app code. Each one works once.</p>
+  <p><strong>This is the only time they're shown.</strong> Save them in a password manager or print them now.</p>
+  <ul>
+    {% for code in backup_codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ul>
+  <p><a href="{% url 'admin:index' %}">I've saved them. Continue to the admin</a></p>
+</div>
+{% endblock %}

@@ -211,7 +211,41 @@ uv run python manage.py createsuperuser
 Remove-Item Env:DATABASE_URL
 ```
 
-Then open `https://YOUR-SERVICE.onrender.com/<DJANGO_ADMIN_URL>`.
+**Set up two-factor login straight away.** Until you do, the password alone is enough to reach the setup page, so
+anyone who has it could link their own phone. Every staff page needs both steps: the admin, the production
+dashboard and staff uploads.
+
+1. Open `https://YOUR-SERVICE.onrender.com/<DJANGO_ADMIN_URL>`.
+2. Type your username and password, **leave Code blank**, and press Log in. The setup page opens.
+3. In an authenticator app (Google Authenticator, 1Password, Authy), add an account and scan the QR code. If you
+   can't scan it, type in the key shown under it.
+4. Type the 6-digit code from the app and press **Confirm**.
+5. The next page shows **10 backup codes, this one time only**. Save them in your password manager, or print them.
+   Each one works once, in place of an app code.
+
+From then on you need the password and the app's current code every time. A copy of the site on your own PC has its own
+accounts, so it has its own setup and its own entry in the app.
+
+**You've lost your phone, and have a backup code:**
+1. Log in with your password and a backup code in the Code box.
+2. In the admin, open **TOTP devices** and delete the old phone.
+3. In the same browser, open `<DJANGO_ADMIN_URL>two-factor/setup/` and scan the QR code with the new phone. You get 10 new
+   backup codes, and the old ones stop working.
+
+**You have no backup codes left either:** make one from your PC. It prints a code that works once; then follow the three
+steps above.
+
+```powershell
+$env:DATABASE_URL = "paste the Neon string here"
+uv run python manage.py addstatictoken YOUR-USERNAME
+Remove-Item Env:DATABASE_URL
+```
+
+**Locked out:** five failed logins, wrong codes included, pause that username from your connection for an hour. To end it
+sooner, do the same with `uv run python manage.py axes_reset_username YOUR-USERNAME`.
+
+Give anyone who helps you their own account (**Users → Add**, with **Staff status** ticked) instead of sharing yours. They
+set up their own phone at their first login. Anyone with staff status can use the whole production dashboard.
 
 ### 5.3 Fill in the store
 In the admin: **Store settings**, **Figurine sizes**, **State tax rates**, **Pages** (FAQ, Shipping, Returns,
@@ -252,10 +286,12 @@ Card `4242 4242 4242 4242`, any future date, any CVC.
 ## 7. Launch checklist
 
 **Business**
-- [ ] Registered for sales tax in every state you turn on in **State tax rates**. Turn off the ones you aren't
-      registered in, or turn tax off in **Store settings**. Collecting sales tax without a permit isn't allowed.
-- [ ] New York's rate depends on the delivery address (about 7% to 8.875%). The site uses one rate per state, so check
-      the number with whoever does your taxes, or wait for the Stripe Tax version.
+- [ ] Registered for sales tax in every state that's on in **State tax rates**. Only Massachusetts is on at first. Collecting
+      sales tax without a permit isn't allowed; **Store settings** can turn tax off altogether.
+- [ ] New York is **off**. Once you're registered there, turn it on by ticking **collect** on its row. Its rate depends on the
+      delivery address (about 7% to 8.875%): New York City is 8.875% and Nassau County is 8.625%. The site uses one
+      rate per state and starts with New York City's, so check the number with whoever does your taxes, or wait
+      for the Stripe Tax version.
 - [ ] Real text in FAQ, Shipping, Returns, Privacy and Terms, and real prices.
 - [ ] `BRAND_NAME` set.
 
@@ -279,6 +315,8 @@ Card `4242 4242 4242 4242`, any future date, any CVC.
 
 **Security and search**
 - [ ] Staff password is long and unique, and `DJANGO_ADMIN_URL` isn't guessable.
+- [ ] Every account under **Users** with staff status has set up its authenticator app (each has a row under **TOTP
+      devices**), and your backup codes are somewhere you can reach without your phone.
 - [ ] The private bucket has no public URL: open a customer photo's address without its signature and get an error.
 - [ ] R2's CORS policy lists only the real domain.
 - [ ] Trigger an error on purpose and see it in Sentry.
