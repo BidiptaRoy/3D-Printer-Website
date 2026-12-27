@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=5.2.19,<6",
     "django-anymail>=15.2",
-    "django-axes>=9.0.0",
+    "django-axes>=9.1.1",
     "django-csp>=4.0",
     "django-environ>=0.14.0",
     "django-otp>=1.7.5",
